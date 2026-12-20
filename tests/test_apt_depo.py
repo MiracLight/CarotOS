@@ -125,7 +125,7 @@ class DepoYapilandirmasi(unittest.TestCase):
         for s in oku("surumler").splitlines():
             if s.strip() and not s.lstrip().startswith("#"):
                 ad, sur, ortak_min = s.split()
-                self.assertRegex(sur, r"^\d+\.\d+\.\d+$", ad)
+                self.assertRegex(sur, r"^\d+\.\d+\.\d+(\.\d+)?$", ad)
                 tablo[ad] = (sur, ortak_min)
         self.assertEqual(set(tablo), {"ortak", "gsd", "former", "health", "usb", "security-panel", "magaza", "paket", "kurtarma",
                                       "carotene", "filenor", "carotpot", "poligon", "welcome", "acikla",

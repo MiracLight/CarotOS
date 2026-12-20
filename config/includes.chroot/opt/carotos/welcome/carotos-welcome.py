@@ -1252,7 +1252,7 @@ PAGES = [
         },
         "body": [
             ("links", [
-                ("carotos.org", "https://www.carotos.org/",
+                ("carotos.org", "https://carotos.org/",
                  {"tr": "Belgeler, indirmeler ve sürüm notları.",
                   "en": "Documentation, downloads and release notes."}),
                 ("debian.org/doc", "https://www.debian.org/doc/",

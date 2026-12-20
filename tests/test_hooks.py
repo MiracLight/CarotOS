@@ -111,6 +111,10 @@ class HookTesti(unittest.TestCase):
         icerik = open(yol, encoding="utf-8").read()
         self.assertIn("ID=carotos", icerik)
         self.assertIn("ID_LIKE=debian", icerik)
+        # www ve bugs alt alan adlari acilmiyordu; sistemdeki baglantilar calisan adresleri gostermeli
+        self.assertIn('HOME_URL="https://carotos.org/"', icerik)
+        self.assertNotIn("www.carotos.org", icerik)
+        self.assertNotIn("bugs.carotos.org", icerik)
 
     def test_wireshark_hook(self):
         # dumpcap yetkileri ve wireshark grubu olusmali; olusmazsa derleme durmali

@@ -22,4 +22,10 @@ GEN="$(mktemp)"; trap 'rm -f "$GEN"' EXIT
 gpg --export "$FPR" > "$GEN"
 gpgv --keyring "$GEN" "$D/SHA256SUMS.sign" "$D/SHA256SUMS"
 (cd "$D" && LC_ALL=C sha256sum -c SHA256SUMS)
+# Tek ISO varsa ozet ve imza ISO'nun adiyla da yazilir: DistroScope gibi siteler imzayi .iso.sha256'nin yaninda arar.
+if [ ${#ISOLAR[@]} -eq 1 ]; then
+    cp "$D/SHA256SUMS" "${ISOLAR[0]}.sha256"
+    cp "$D/SHA256SUMS.sign" "${ISOLAR[0]}.sha256.sign"
+    echo "Ayrica: ${ISOLAR[0]}.sha256 ve .sha256.sign (bunlari da yukleyin)"
+fi
 echo "ISO-IMZA-TAMAM: $D/SHA256SUMS ve $D/SHA256SUMS.sign hazir"
