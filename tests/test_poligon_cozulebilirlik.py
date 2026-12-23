@@ -139,6 +139,8 @@ class JohnTesti(unittest.TestCase):
         self.assertIn("ln -sf /usr/sbin/john /usr/local/bin/john", hook)
         paket = oku("tools/apt/paket-yap.sh")
         self.assertIn('ln -s /usr/sbin/john "$J"', paket)
+        self.assertIn('J="${DPKG_ROOT:-}/usr/bin/john"', paket)            # paket /usr/local'e yazmaz
+        self.assertNotIn("usr/local/bin/john", paket)
         self.assertIn(LISTE_SISTEM_YOLU.lstrip("/"), paket)
 
 

@@ -110,10 +110,11 @@ poligon)
     OPT=poligon; MASAUSTU=carotos-poligon-ogrenci; EXEC="ogrenci_uygulama.py ogretmen_uygulama.py"
     BAGIMLI="$UYG_BAGIMLI"; ONERILEN="nmap, hydra, john, sqlmap, tshark, ufw, fail2ban, curl, netcat-openbsd, xxd"
     EK="usr/share/applications/carotos-poligon-ogretmen.desktop $HICOLOR/256x256/apps/carotos-poligon-ogrenci.png $HICOLOR/256x256/apps/carotos-poligon-ogretmen.png usr/share/wordlists/rockyou-mini.txt"
-    # john /usr/sbin'de: ISO'da hook baglar; apt ile guncellenen kurulumlarda ayni bag burada kurulur
-    POSTINST='J="${DPKG_ROOT:-}/usr/local/bin/john"
+    # john /usr/sbin'de: ISO'da hook /usr/local/bin'e baglar. Paket /usr/local'e yazamaz (Debian politikasi); apt ile
+    # guncellenen kurulumlarda bag /usr/bin'de kurulur (dosya listesinde degil: john paketiyle cakismaz)
+    POSTINST='J="${DPKG_ROOT:-}/usr/bin/john"
 if [ -x "${DPKG_ROOT:-}/usr/sbin/john" ] && [ ! -e "$J" ] && [ ! -L "$J" ]; then ln -s /usr/sbin/john "$J" || true; fi'
-    POSTRM='J="${DPKG_ROOT:-}/usr/local/bin/john"
+    POSTRM='J="${DPKG_ROOT:-}/usr/bin/john"
 if { [ "$1" = remove ] || [ "$1" = purge ]; } && [ -L "$J" ] && [ "$(readlink "$J")" = /usr/sbin/john ]; then rm -f "$J"; fi'
     ACIKLAMA="CarotOS Poligon: guvenli sizma testi laboratuvari
  Ogrenci ve ogretmen uygulamalariyla yerel agda gorev, CTF yarismasi ve savunmaci gorunumu." ;;
