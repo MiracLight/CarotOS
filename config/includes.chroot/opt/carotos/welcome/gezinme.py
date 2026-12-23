@@ -24,7 +24,7 @@ HUB = "hub"
 SON = "resources"
 
 KONULAR = [
-    {"id": "sistem", "sayfalar": ["linux", "desktop", "files", "home", "kur", "windows"],
+    {"id": "sistem", "sayfalar": ["linux", "desktop", "widget", "files", "home", "kur", "windows"],
      "baslik": T("Linux ve masaüstü", "Linux and the desktop"),
      "aciklama": T("Linux nedir, masaüstü, dosyalar, ev klasörü, CarotOS'u kurmak ve Windows ile birlikte kullanım.",
                    "What Linux is, the desktop, files, your home folder, installing CarotOS and using it alongside Windows.")},

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=CarotOS Widgets
+Name[tr]=CarotOS Widget'ları
+Comment=Show the desktop widgets you added
+Comment[tr]=Eklediğin masaüstü widget'larını gösterir
+Exec=carotos-widget --oturum
+Icon=carotos-widget
+Terminal=false
+NoDisplay=true
+OnlyShowIn=XFCE;
+X-XFCE-Autostart-enabled=true

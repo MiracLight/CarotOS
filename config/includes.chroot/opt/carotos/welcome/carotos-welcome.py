@@ -319,6 +319,41 @@ PAGES = [
         ],
     },
     {
+        "id": "widget",
+        "title": {"tr": "Masaüstü widget'ları", "en": "Desktop widgets"},
+        "subtitle": {
+            "tr": "Masaüstüne canlı bilgi kartları koy: sistem, ağ, güvenlik, saat ve dahası",
+            "en": "Put live information cards on the desktop: system, network, security, clock and more",
+        },
+        "image": "widget.png",
+        "body": [
+            ("p", {
+                "tr": "Widget, masaüstünde duran ve kendiliğinden güncellenen küçük bir karttır. "
+                      "İşlemci ve belleği, ağ trafiğini, güvenlik durumunu ya da her gün yeni bir "
+                      "siber güvenlik terimini bir bakışta görürsün.",
+                "en": "A widget is a small card on the desktop that updates itself. You can see the "
+                      "processor and memory, network traffic, security status or a new security term "
+                      "every day at a glance.",
+            }),
+            ("bullets", [
+                {"tr": "Mağaza › Widget'lar sayfasından “Masaüstüne ekle”ye bas.",
+                 "en": "Open Store › Widgets and press “Add to desktop”."},
+                {"tr": "Taslak kartı yerine sürükle, köşesinden boyutlandır, ✓ ile onayla.",
+                 "en": "Drag the draft card into place, resize it from the corner and confirm with ✓."},
+                {"tr": "Kartın üzerine gelince çıkan ⋯ menüsünden taşı, özelleştir ya da kaldır.",
+                 "en": "Hover a card and use its ⋯ menu to move, customize or remove it."},
+                {"tr": "Kartlar programların altında durur; hiç kart yoksa arka planda hiçbir şey çalışmaz.",
+                 "en": "Cards stay beneath your windows; with no cards, nothing runs in the background."},
+            ]),
+            ("note", {
+                "tr": "Ağdaki cihazları taramadan önce CarotOS ağın sana ait olup olmadığını sorar. "
+                      "Yalnızca kendi ağını ya da iznin olan ağı tara.",
+                "en": "Before scanning for devices, CarotOS asks whether the network is yours. Only scan "
+                      "your own network or one you are allowed to scan.",
+            }),
+        ],
+    },
+    {
         "id": "files",
         "title": {"tr": "Dosya sistemi", "en": "The file system"},
         "subtitle": {

@@ -7,7 +7,7 @@
 #  - yukseltmede eski dosya kalmiyor, kaldirmada hicbir sey kalmiyor
 set -euo pipefail
 AD="$(cd "$(dirname "$0")" && pwd)"
-UYGULAMALAR="gsd former health usb security-panel magaza paket kurtarma carotene filenor carotpot poligon welcome"
+UYGULAMALAR="gsd former health usb security-panel magaza paket kurtarma carotene filenor carotpot poligon welcome widget"
 EKLER="acikla sleek yardimci"   # masaustu girdisi olmayan paketler
 TUMU="ortak keyring $UYGULAMALAR $EKLER"
 KAYNAK="$(cd "$AD/../.." && pwd)/config/includes.chroot"

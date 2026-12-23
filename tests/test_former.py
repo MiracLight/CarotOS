@@ -139,7 +139,7 @@ class IcerikTesti(unittest.TestCase):
         cls.konular = konular.tumu()
 
     def test_yirmi_iki_konu_ve_benzersiz_kimlik(self):
-        self.assertEqual(len(self.konular), 22)
+        self.assertEqual(len(self.konular), 23)
         kimlikler = [k["id"] for k in self.konular]
         self.assertEqual(len(kimlikler), len(set(kimlikler)), kimlikler)
         self.assertEqual(set(kimlikler), set(konular.SIRA))

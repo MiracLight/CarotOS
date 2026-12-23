@@ -1,0 +1,9 @@
+#!/bin/sh
+# CarotOS masaustu widget'lari.
+# --oturum: oturum acilisi. Hic widget yoksa Python hic baslamaz (bellekte 0 MB).
+if [ "${1:-}" = "--oturum" ]; then
+    shift
+    cfg="${XDG_CONFIG_HOME:-$HOME/.config}/carotos/widgetlar.json"
+    grep -qs '"tur"' "$cfg" || exit 0
+fi
+exec /usr/bin/python3 -I /opt/carotos/widget/carotos-widget.py "$@"

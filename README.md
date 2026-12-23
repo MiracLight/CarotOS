@@ -142,6 +142,9 @@ USB belleklerde zararlı yazılım belirtilerini arayan araç. Oturum açıldı�
 ### CarotOS Mağaza
 Debian depolarındaki 220 uygulamayı on kategoride listeleyen yazılım mağazası. Uygulamaları tek tıkla kurup kaldırabilirsiniz. İnternetten indirdiğiniz .deb dosyaları için **Paket Kurucu** da vardır: paket bilgilerini ve ek kurulacakları gösterir, kaynak için uyarır, onayınızdan sonra kurar. Açık ve koyu tema ile on bir dilde arayüz seçeneği vardır.
 
+### CarotOS Widget'ları
+Masaüstüne canlı bilgi kartları ekler: sistem, bellek, sıcaklık, disk, ağ trafiği, güvenlik durumu, açık portlar, saat, takvim, günün terimi ve dahası (20 tür). Mağaza'nın "Widget'lar" sayfasından eklenir, ızgaraya oturur, istenen yere taşınıp özelleştirilir. Hepsi tek süreçte çalışır; hiç widget yoksa hiçbir şey çalışmaz. Ağ taraması ancak ağın size ait olduğunu onaylamanızdan sonra yapılır.
+
 ### Carotene
 ClamAV tabanlı antivirüs uygulaması. Hızlı tarama, ana klasör taraması ve seçtiğiniz klasörün taranması mümkündür. Bulunan dosyalar karantinaya alınır, virüs tanımları uygulamadan güncellenir ve tarama geçmişi saklanır. Arka planda çalışan bir hizmet kurmaz, yalnızca siz başlattığınızda tarar. Temiz sonuç yalnızca tarama sorunsuz bittiyse gösterilir.
 

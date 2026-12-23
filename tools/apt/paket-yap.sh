@@ -1,10 +1,10 @@
 #!/bin/bash
 # .deb uretir (WSL/Debian'da, kok yetkisiz):  tools/apt/paket-yap.sh <paket> <cikti-dizini>
-# Paketler: ortak keyring gsd former health usb security-panel magaza paket kurtarma carotene filenor carotpot poligon welcome acikla sleek yardimci
+# Paketler: ortak keyring gsd former health usb security-panel magaza paket kurtarma carotene filenor carotpot poligon welcome widget acikla sleek yardimci
 # Kaynak tek yerde: config/includes.chroot. Dosyalar root:root, hook'taki izinlerle ayni.
 # Surum: SURUM ortam degiskeni (varsayilan 1.4.0).
 set -euo pipefail
-TUMU="ortak keyring gsd former health usb security-panel magaza paket kurtarma carotene filenor carotpot poligon welcome acikla sleek yardimci"
+TUMU="ortak keyring gsd former health usb security-panel magaza paket kurtarma carotene filenor carotpot poligon welcome widget acikla sleek yardimci"
 [ $# -eq 2 ] || { echo "Kullanim: $0 <paket> <cikti-dizini>  (paket: $TUMU)" >&2; exit 2; }
 PAKET="$1"; CIKTI="$2"
 AD="$(cd "$(dirname "$0")" && pwd)"
@@ -60,6 +60,7 @@ security-panel)
  Guvenlik duvari, ag durumu ve Nmap taramalari icin tek pencere." ;;
 magaza)
     OPT=magaza; MASAUSTU=carotos-magaza; EXEC=carotos-magaza.py; BAGIMLI="$UYG_BAGIMLI, carotos-yardimci"
+    ONERILEN="carotos-widget"
     EK="$HICOLOR/256x256/apps/carotos-magaza.png $HICOLOR/scalable/apps/carotos-magaza.svg usr/share/pixmaps/carotos-magaza.png"
     ACIKLAMA="CarotOS Magaza: secilmis uygulama katalogu
  Aciklamali, secilmis uygulamalari kurmak ve guncellemek icin arac." ;;
@@ -124,6 +125,15 @@ welcome)
     EK="usr/share/carotos/welcome"
     ACIKLAMA="CarotOS Karsilama Sihirbazi
  Ilk oturumda acilan, Linux ve CarotOS uygulamalarini konu konu anlatan tanitim rehberi." ;;
+widget)
+    OPT=widget; MASAUSTU=carotos-widget; EXEC=carotos-widget.py; EXEC_ABS="usr/bin/carotos-widget"
+    # yayin surum tablosuna (tools/apt/surumler) ilk yayinda eklenir; ceviriler 1.4.5 ortak'ta
+    SURUM="${SURUM:-1.4.5}"; ORTAK_MIN="${ORTAK_MIN:-1.4.5}"
+    BAGIMLI="python3, python3-gi, gir1.2-gtk-3.0, python3-gi-cairo, carotos-ortak (>= $ORTAK_MIN)"
+    ONERILEN="carotos-magaza, carotos-gsd, nmap, iputils-ping"
+    EK="usr/bin/carotos-widget etc/xdg/autostart/carotos-widget.desktop $HICOLOR/scalable/apps/carotos-widget.svg"
+    ACIKLAMA="CarotOS Masaustu Widget'lari
+ Masaustune eklenen canli bilgi kartlari: sistem, ag, guvenlik durumu, saat, takvim ve dahasi." ;;
 acikla)
     OPT=acikla; ESKI="usr/local/bin/carotos-acikla"; EXEC_ABS="usr/bin/carotos-acikla"; BAGIMLI="python3, carotos-ortak (>= $ORTAK_MIN)"
     EK="usr/bin/carotos-acikla usr/share/carotos/acikla.bash"

@@ -121,6 +121,8 @@ METIN = {
     "guncelleme_alt": {"tr": "Güncellenebilir paketler", "en": "Upgradable packages"},
     "one_cikanlar": {"tr": "Öne çıkanlar", "en": "Featured"},
     "kategoriye_gozat": {"tr": "Kategorilere göz atın", "en": "Browse categories"},
+    "widgetlar": {"tr": "Widget'lar", "en": "Widgets"},
+    "widgetlar_alt": {"tr": "Masaüstüne canlı bilgi kartları ekle", "en": "Add live information cards to your desktop"},
     "uyg_sayisi": {"tr": "{n} uygulama", "en": "{n} apps"},
     "kur": {"tr": "Kur", "en": "Install"},
     "kaldir": {"tr": "Kaldır", "en": "Remove"},
@@ -1120,7 +1122,7 @@ class UygulamaSatiri(Gtk.Box):
 
 # --- Ana pencere ------------------------------------------------------------
 BOLUMLER = [
-    ("kesfet", [("anasayfa", "ev"), ("kurulu", "onay"), ("guncelleme", "indir")]),
+    ("kesfet", [("anasayfa", "ev"), ("kurulu", "onay"), ("guncelleme", "indir"), ("widgetlar", "pano")]),
 ]
 
 
@@ -1165,7 +1167,9 @@ class MagazaPenceresi(Gtk.Window):
         self.connect("destroy", lambda *_: Gtk.main_level() > 0 and Gtk.main_quit())
         self.connect("delete-event", self._kapanirken)
 
-        bolumler = list(BOLUMLER) + [
+        self.widget_var = os.path.isfile(os.path.join(os.path.dirname(BASE_DIR), "widget", "widget_magaza.py"))
+        kesfet = [(k, i) for k, i in BOLUMLER[0][1] if k != "widgetlar" or self.widget_var]
+        bolumler = [(BOLUMLER[0][0], kesfet)] + list(BOLUMLER[1:]) + [
             ("kategoriler", [(k["id"], KAT_IKON.get(k["id"], ("liste", "vurgu"))[0])
                              for k in self.kategoriler])]
         self.kabuk = tema.Kabuk(logo_dosyasi(), bolumler, self.sayfa_secildi)
@@ -1221,7 +1225,7 @@ class MagazaPenceresi(Gtk.Window):
         self.kabuk.marka_ayarla(M("baslik"), M("marka_alt", s="v" + APP_VERSION))
         self.kabuk.bolum_metni("kesfet", M("bolum_kesfet"))
         self.kabuk.bolum_metni("kategoriler", M("bolum_kategoriler"))
-        for anahtar in ("anasayfa", "kurulu", "guncelleme"):
+        for anahtar in ("anasayfa", "kurulu", "guncelleme") + (("widgetlar",) if self.widget_var else ()):
             self.kabuk.menu_metni(anahtar, M(anahtar))
         for k in self.kategoriler:
             self.kabuk.menu_metni(k["id"], metin(k["ad"]))
@@ -1292,6 +1296,9 @@ class MagazaPenceresi(Gtk.Window):
         elif anahtar == "guncelleme":
             self.kabuk.baslik_ayarla(M("guncelleme"), M("guncelleme_alt"))
             self.kabuk.icerik(self._guncelleme_sayfasi())
+        elif anahtar == "widgetlar":
+            self.kabuk.baslik_ayarla(M("widgetlar"), M("widgetlar_alt"))
+            self.kabuk.icerik(self._widget_sayfasi())
         elif anahtar == "sepet":
             self.kabuk.baslik_ayarla(M("sepet_baslik"), M("sepet_alt"))
             self.kabuk.icerik(self._sepet_sayfasi())
@@ -1299,6 +1306,18 @@ class MagazaPenceresi(Gtk.Window):
             self.kabuk.baslik_ayarla(metin(self.kat_ad.get(anahtar, anahtar)), "")
             uyg = [u for u in self.uygulamalar if u.get("kategori") == anahtar]
             self.kabuk.icerik(self._liste_sayfasi(uyg))
+
+    def _widget_sayfasi(self):
+        """Widget modulu yalniz bu sayfa acilinca yuklenir (bellek)."""
+        yol = os.path.join(os.path.dirname(BASE_DIR), "widget")
+        if yol not in sys.path:
+            sys.path.append(yol)
+        try:
+            import widget_magaza
+            return widget_magaza.WidgetSayfasi(DIL)
+        except Exception as exc:  # noqa: BLE001 - sayfa acilmazsa Magaza'nin kalani calissin
+            print("carotos-magaza: widget sayfasi: %s" % exc, file=sys.stderr)
+            return tema.bos_durum("pano", M("sonuc_yok"))
 
     def kategoriye_git(self, kat_id):
         self.kabuk.sec(kat_id)
@@ -2004,9 +2023,13 @@ class MagazaUygulamasi(Gtk.Application):
             self.add_window(self.pencere)
             self.pencere.show_all()
             paketi_ac(self.pencere, ad)
+            if "--widget" in argv and self.pencere.widget_var:
+                self.pencere.kabuk.sec("widgetlar")
         else:
             # islem surse de gezinme serbesttir (islem penceresi modal degil)
             paketi_ac(self.pencere, ad, gecikme=0)
+            if "--widget" in argv and self.pencere.widget_var:
+                self.pencere.kabuk.sec("widgetlar")
             self.pencere.present()
         return 0
 

@@ -42,6 +42,10 @@ sayılmamıştır.
   Parola listesi artık sistemde (`/usr/share/wordlists/rockyou-mini.txt`); hydra ipucu servisin protokolünü (FTP) yazar
   ve zorluk 1–3 haneye indi; `john` normal kullanıcıyla çalışır, hash dosyasının yolu senaryoda görünür ve "zor"
   parolalar john'un 15 karakter sınırını aşmaz; ufw ipucu güvenlik duvarını açtırır, denetim kapalı duvarı söyler. İpuçlarının kullandığı `curl`, `nc` ve `xxd` dağıtıma eklendi (web, afiş okuma, tuzak ve trafik görevleri).
+- **Sıradaki güncelleme (henüz yayımlanmadı): Masaüstü widget'ları** (CarotOS AUL'dan ana dağıtıma, yeniden yazıldı):
+  20 tür (sistem, ağ, güvenlik, günlük); Mağaza'da önizlemeli "Widget'lar" sayfası; XFCE'de programların altında duran
+  kartlar; Carot Sleek açıkken gerçek saydamlık, kapalıyken duvar kâğıdıyla piksel uyumu; tek süreç (12 kartta ~45 MB),
+  widget yoksa hiç süreç yok; ağ taraması etik onaylı; Karşılama sayfası, Former konusu, 11 dil.
 - **Açılış:** Plymouth teması, GRUB 5/30 sn + os-prober, sessiz açılış,
   `i915.fastboot=1`.
 - **Güvenlik denetimi:** 12 uygulama ve sistem betikleri tek tek gözden
