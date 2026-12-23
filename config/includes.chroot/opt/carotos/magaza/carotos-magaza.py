@@ -123,6 +123,9 @@ METIN = {
     "kategoriye_gozat": {"tr": "Kategorilere göz atın", "en": "Browse categories"},
     "widgetlar": {"tr": "Widget'lar", "en": "Widgets"},
     "widgetlar_alt": {"tr": "Masaüstüne canlı bilgi kartları ekle", "en": "Add live information cards to your desktop"},
+    "widget_yok": {"tr": "Widget'lar henüz kurulu değil", "en": "Widgets are not installed yet"},
+    "widget_yok_alt": {"tr": "Masaüstü kartlarını kullanmak için widget paketini kur.",
+                       "en": "Install the widget package to use desktop cards."},
     "uyg_sayisi": {"tr": "{n} uygulama", "en": "{n} apps"},
     "kur": {"tr": "Kur", "en": "Install"},
     "kaldir": {"tr": "Kaldır", "en": "Remove"},
@@ -1121,6 +1124,10 @@ class UygulamaSatiri(Gtk.Box):
 
 
 # --- Ana pencere ------------------------------------------------------------
+def widget_modulu_var():
+    return os.path.isfile(os.path.join(os.path.dirname(BASE_DIR), "widget", "widget_magaza.py"))
+
+
 BOLUMLER = [
     ("kesfet", [("anasayfa", "ev"), ("kurulu", "onay"), ("guncelleme", "indir"), ("widgetlar", "pano")]),
 ]
@@ -1167,9 +1174,8 @@ class MagazaPenceresi(Gtk.Window):
         self.connect("destroy", lambda *_: Gtk.main_level() > 0 and Gtk.main_quit())
         self.connect("delete-event", self._kapanirken)
 
-        self.widget_var = os.path.isfile(os.path.join(os.path.dirname(BASE_DIR), "widget", "widget_magaza.py"))
-        kesfet = [(k, i) for k, i in BOLUMLER[0][1] if k != "widgetlar" or self.widget_var]
-        bolumler = [(BOLUMLER[0][0], kesfet)] + list(BOLUMLER[1:]) + [
+        self.widget_var = widget_modulu_var()
+        bolumler = list(BOLUMLER) + [
             ("kategoriler", [(k["id"], KAT_IKON.get(k["id"], ("liste", "vurgu"))[0])
                              for k in self.kategoriler])]
         self.kabuk = tema.Kabuk(logo_dosyasi(), bolumler, self.sayfa_secildi)
@@ -1225,7 +1231,7 @@ class MagazaPenceresi(Gtk.Window):
         self.kabuk.marka_ayarla(M("baslik"), M("marka_alt", s="v" + APP_VERSION))
         self.kabuk.bolum_metni("kesfet", M("bolum_kesfet"))
         self.kabuk.bolum_metni("kategoriler", M("bolum_kategoriler"))
-        for anahtar in ("anasayfa", "kurulu", "guncelleme") + (("widgetlar",) if self.widget_var else ()):
+        for anahtar in ("anasayfa", "kurulu", "guncelleme", "widgetlar"):
             self.kabuk.menu_metni(anahtar, M(anahtar))
         for k in self.kategoriler:
             self.kabuk.menu_metni(k["id"], metin(k["ad"]))
@@ -1309,6 +1315,15 @@ class MagazaPenceresi(Gtk.Window):
 
     def _widget_sayfasi(self):
         """Widget modulu yalniz bu sayfa acilinca yuklenir (bellek)."""
+        if not self.widget_var:
+            kutu = tema.bos_durum("pano", M("widget_yok"), M("widget_yok_alt"))
+            dugme = Gtk.Button(label=M("kur"))
+            dugme.get_style_context().add_class("ana")
+            dugme.set_halign(Gtk.Align.CENTER)
+            dugme.set_sensitive(not self.mesgul)
+            dugme.connect("clicked", lambda *_: self.widget_kur())
+            kutu.pack_start(dugme, False, False, 0)
+            return kutu
         yol = os.path.join(os.path.dirname(BASE_DIR), "widget")
         if yol not in sys.path:
             sys.path.append(yol)
@@ -1318,6 +1333,28 @@ class MagazaPenceresi(Gtk.Window):
         except Exception as exc:  # noqa: BLE001 - sayfa acilmazsa Magaza'nin kalani calissin
             print("carotos-magaza: widget sayfasi: %s" % exc, file=sys.stderr)
             return tema.bos_durum("pano", M("sonuc_yok"))
+
+    def widget_kur(self):
+        """Guncelle dugmesi (apt-get upgrade) yeni paket kurmaz: eski kurulumlar widget'lari buradan ekler."""
+        if self.mesgul:
+            self._mesgul_uyar()
+            return
+        komut = apt_komutu("install", "carotos-widget")
+        if komut is None:
+            self._pkexec_yok("install", "carotos-widget")
+            return
+        self._mesgul_ayarla("install:widget")
+
+        def bitince(_basarili):
+            def oku_bitti(kurulu):
+                self.kurulu = kurulu
+                self.widget_var = widget_modulu_var()
+                self._mesgul_ayarla(None)
+                if self.aktif == "widgetlar":
+                    self.sayfa_secildi(self.aktif)
+                return False
+            self._kurulu_oku(oku_bitti)
+        self._islem_baslat(M("kuruluyor"), komut, bitince, eylem="install", paketler=("carotos-widget",))
 
     def kategoriye_git(self, kat_id):
         self.kabuk.sec(kat_id)
@@ -2023,12 +2060,12 @@ class MagazaUygulamasi(Gtk.Application):
             self.add_window(self.pencere)
             self.pencere.show_all()
             paketi_ac(self.pencere, ad)
-            if "--widget" in argv and self.pencere.widget_var:
+            if "--widget" in argv:
                 self.pencere.kabuk.sec("widgetlar")
         else:
             # islem surse de gezinme serbesttir (islem penceresi modal degil)
             paketi_ac(self.pencere, ad, gecikme=0)
-            if "--widget" in argv and self.pencere.widget_var:
+            if "--widget" in argv:
                 self.pencere.kabuk.sec("widgetlar")
             self.pencere.present()
         return 0

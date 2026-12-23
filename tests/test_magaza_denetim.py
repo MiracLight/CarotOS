@@ -445,6 +445,23 @@ class M02IptalTesti(unittest.TestCase):
 
 
 @unittest.skipUnless(GTK_VAR, "ekran/GTK yok")
+class WidgetPaketiYokTesti(unittest.TestCase):
+    def test_sayfa_kur_dugmesi_gosterir(self):
+        cagri = []
+        ben = types.SimpleNamespace(widget_var=False, mesgul=None, widget_kur=lambda: cagri.append(1))
+        kutu = magaza.MagazaPenceresi._widget_sayfasi(ben)
+        dugmeler = [c for c in kutu.get_children() if isinstance(c, Gtk.Button)]
+        self.assertEqual(len(dugmeler), 1)
+        dugmeler[0].clicked()
+        self.assertEqual(cagri, [1])
+
+    def test_kurulum_yalniz_widget_paketini_ister(self):
+        govde = yontem_govdesi("MagazaPenceresi", "widget_kur")
+        self.assertIn('apt_komutu("install", "carotos-widget")', govde)
+        self.assertIn('paketler=("carotos-widget",)', govde)
+
+
+@unittest.skipUnless(GTK_VAR, "ekran/GTK yok")
 class M03OnayPenceresiTesti(unittest.TestCase):
     def _sor(self, sonuc, eylem):
         magaza.DIL = "tr"
