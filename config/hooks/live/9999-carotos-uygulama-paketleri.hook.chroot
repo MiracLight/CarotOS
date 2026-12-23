@@ -1,0 +1,17 @@
+#!/bin/sh
+# CarotOS uygulamalarini imajda PAKET olarak kurar: dpkg sahipli olurlar, apt ile guncellenirler.
+# (Yalniz includes.chroot ile kopyalanan dosyalari apt guncelleyemez.) Paketler derlemeden once uretilir:
+# bash tools/iso/paketle.sh. Adi "setup" kancasindan sonra gelir; bagimliliklari o ana kadar kurulmustur.
+set -e
+D=/var/cache/carotos-paket
+[ -s "$D/liste.txt" ] || { echo "CarotOS HATA: uygulama paketleri yok. Derlemeden once: bash tools/iso/paketle.sh" >&2; exit 1; }
+LC_ALL=C DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$D"/carotos-*.deb
+while read -r ad surum; do
+    durum="$(dpkg-query -W -f='${Status} ${Version}' "$ad" 2>/dev/null)" || durum=yok
+    [ "$durum" = "install ok installed $surum" ] || { echo "CarotOS HATA: $ad $surum kurulmadi ($durum)." >&2; exit 1; }
+done < "$D/liste.txt"
+rm -rf "$D"
+# Derleme sirasinda alinmis kurtarma noktasi imaja girmesin (1.4'te girmisti; geri yuklemek hesabi siliyordu)
+rm -rf /var/lib/carotos-kurtarma
+echo "CarotOS: uygulamalar paket olarak kuruldu."

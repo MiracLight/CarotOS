@@ -34,3 +34,6 @@ __pycache__/
 !config/**
 /binary.modified_timestamps
 config/**/__pycache__/
+
+# tools/iso/paketle.sh ciktisi (imaja konacak uygulama paketleri)
+config/includes.chroot/var/cache/carotos-paket/
