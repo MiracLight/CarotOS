@@ -41,7 +41,7 @@ sayılmamıştır.
 - **Sıradaki güncelleme (henüz yayımlanmadı):** Poligon'un hydra, john ve ufw görevleri ipucu izlenerek çözülebilir.
   Parola listesi artık sistemde (`/usr/share/wordlists/rockyou-mini.txt`); hydra ipucu servisin protokolünü (FTP) yazar
   ve zorluk 1–3 haneye indi; `john` normal kullanıcıyla çalışır, hash dosyasının yolu senaryoda görünür ve "zor"
-  parolalar john'un 15 karakter sınırını aşmaz; ufw ipucu güvenlik duvarını açtırır, denetim kapalı duvarı söyler.
+  parolalar john'un 15 karakter sınırını aşmaz; ufw ipucu güvenlik duvarını açtırır, denetim kapalı duvarı söyler. İpuçlarının kullandığı `curl`, `nc` ve `xxd` dağıtıma eklendi (web, afiş okuma, tuzak ve trafik görevleri).
 - **Açılış:** Plymouth teması, GRUB 5/30 sn + os-prober, sessiz açılış,
   `i915.fastboot=1`.
 - **Güvenlik denetimi:** 12 uygulama ve sistem betikleri tek tek gözden

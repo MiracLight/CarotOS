@@ -9,7 +9,10 @@ acilmadan gorunur, ufw ipucu guvenlik duvarini acar ve denetim kapali duvari soy
 Kullanim (depo kokunden):  python3 tests/test_poligon_cozulebilirlik.py
 """
 import ftplib
+import glob
+import json
 import os
+import re
 import sys
 import unittest
 
@@ -137,6 +140,29 @@ class JohnTesti(unittest.TestCase):
         paket = oku("tools/apt/paket-yap.sh")
         self.assertIn('ln -s /usr/sbin/john "$J"', paket)
         self.assertIn(LISTE_SISTEM_YOLU.lstrip("/"), paket)
+
+
+class IpucuKomutlariTesti(unittest.TestCase):
+    """Ipucunda adi gecen her komutun paketi dagitimda kurulu olmali (curl, nc ve xxd eksikti)."""
+
+    PAKET = {"curl": "curl", "nc": "netcat-openbsd", "xxd": "xxd", "nmap": "nmap", "tshark": "tshark",
+             "hydra": "hydra", "john": "john", "sqlmap": "sqlmap", "ufw": "ufw", "fail2ban-client": "fail2ban"}
+
+    def test_paketler_listede_ve_onerilenlerde(self):
+        liste = {s.strip() for s in oku("config/package-lists/carotos.list.chroot").splitlines()}
+        onerilen = re.search(r'(?m)^poligon\)$.*?ONERILEN="([^"]+)"', oku("tools/apt/paket-yap.sh"), re.S).group(1)
+        onerilen = {s.strip() for s in onerilen.split(",")}
+        gecen = set()
+        for yol in glob.glob(os.path.join(INC, "poligon", "gorevler", "*.json")):
+            with open(yol, encoding="utf-8") as f:
+                g = json.load(f)
+            metinler = [g.get("ipucu") or {}] + [z.get("ipucu") or {} for z in (g.get("zorluklar") or {}).values()]
+            metin = " ".join(str(m.get("tr", "")) for m in metinler)
+            gecen |= {k for k in self.PAKET if re.search(r"(?<![\w/-])%s(?![\w-])" % re.escape(k), metin)}
+        self.assertTrue({"curl", "nc", "xxd"} <= gecen, gecen)
+        for komut in sorted(gecen):
+            self.assertIn(self.PAKET[komut], liste, komut)
+            self.assertIn(self.PAKET[komut], onerilen, komut)
 
 
 class UfwTesti(unittest.TestCase):

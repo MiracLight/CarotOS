@@ -108,7 +108,7 @@ fi'
 if [ -z "${DPKG_ROOT:-}" ]; then systemctl daemon-reload >/dev/null 2>&1 || true; fi' ;;
 poligon)
     OPT=poligon; MASAUSTU=carotos-poligon-ogrenci; EXEC="ogrenci_uygulama.py ogretmen_uygulama.py"
-    BAGIMLI="$UYG_BAGIMLI"; ONERILEN="nmap, hydra, john, sqlmap, tshark, ufw, fail2ban"
+    BAGIMLI="$UYG_BAGIMLI"; ONERILEN="nmap, hydra, john, sqlmap, tshark, ufw, fail2ban, curl, netcat-openbsd, xxd"
     EK="usr/share/applications/carotos-poligon-ogretmen.desktop $HICOLOR/256x256/apps/carotos-poligon-ogrenci.png $HICOLOR/256x256/apps/carotos-poligon-ogretmen.png usr/share/wordlists/rockyou-mini.txt"
     # john /usr/sbin'de: ISO'da hook baglar; apt ile guncellenen kurulumlarda ayni bag burada kurulur
     POSTINST='J="${DPKG_ROOT:-}/usr/local/bin/john"

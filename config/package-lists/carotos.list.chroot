@@ -12,6 +12,10 @@ sqlmap
 john
 hydra
 ufw
+# Poligon ipuclari bu uc temel araci kullanir (web, afis okuma, tuzak ve trafik cozme gorevleri)
+curl
+netcat-openbsd
+xxd
 fail2ban
 net-tools
 bind9-dnsutils
