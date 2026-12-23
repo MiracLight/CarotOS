@@ -27,11 +27,14 @@ lb config \
   --iso-publisher "CarotOS; https://carotos.org" \
   --uefi-secure-boot enable \
   --firmware-chroot true
+bash tools/iso/paketle.sh
 sudo lb build 2>&1 | tee build.log
 ```
 
-Üç komut da bu sırayla çalıştırılmalıdır; gerekçesi için "lb clean davranışı"
-bölümüne bakın.
+Komutlar bu sırayla çalıştırılmalıdır; gerekçesi için "lb clean davranışı"
+bölümüne bakın. `tools/iso/paketle.sh` CarotOS uygulamalarını `.deb` yapıp imaja
+koyar; kanca bunları paket olarak kurar (apt ile güncellenebilsinler). Atlanırsa
+derleme "uygulama paketleri yok" hatasıyla durur.
 
 ### Derleme öncesi paket kontrolü
 
