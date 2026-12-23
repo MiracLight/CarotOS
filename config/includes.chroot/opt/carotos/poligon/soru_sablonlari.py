@@ -42,8 +42,8 @@ SABLONLAR: dict = {
         "alanlar": [
             {"anahtar": "basamak",
              "etiket": {"tr": "Parola hane sayısı", "en": "Password digit count"},
-             "tur": "sayi", "min": 1, "max": 6, "varsayilan": "3",
-             "oneriler": ["1", "2", "3", "4", "5"]},
+             "tur": "sayi", "min": 1, "max": 4, "varsayilan": "3",
+             "oneriler": ["1", "2", "3", "4"]},
         ],
     },
     "sqlmap-01": {

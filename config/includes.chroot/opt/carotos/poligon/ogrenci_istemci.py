@@ -32,7 +32,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from flag_uretici import parola_uret  # noqa: E402
+from flag_uretici import VARSAYILAN_KELIME_LISTESI, parola_uret  # noqa: E402
 from ag_guvenlik import loopback_adres_mi  # noqa: E402
 
 # Ipucu kullanilan soruda puanin NE KADARI kesilir (0.5 = yari puan).
@@ -234,6 +234,16 @@ def sudo_ile_calistir(komut: list[str], parola: str, zaman_asimi: float = 10) ->
         return False, "", "komut zaman aşımına uğradı"
 
 
+_UFW_MESAJ = {
+    "bulundu": {"tr": "Kural bulundu: port engellenmiş.", "en": "Rule found: the port is blocked."},
+    "kapali": {"tr": "Güvenlik duvarı kapalı. Kural eklemek yetmez: terminalde 'sudo ufw enable' çalıştır, sonra yeniden kontrol et.",
+               "en": "The firewall is off. Adding a rule is not enough: run 'sudo ufw enable' in a terminal, then check again."},
+    "kural_yok": {"tr": "'{port}' portu için bir DENY/REJECT kuralı bulunamadı. Terminalde 'sudo ufw deny {port}' çalıştırdın mı?",
+                  "en": "No DENY/REJECT rule found for port '{port}'. Did you run 'sudo ufw deny {port}' in a terminal?"},
+    "okunamadi": {"tr": "ufw durumu okunamadı (yanlış parola olabilir).", "en": "Could not read the ufw status (the password may be wrong)."},
+}
+
+
 _TUZAK_MESAJ = {
     "calismiyor": {"tr": "Laboratuvar çalışmıyor.", "en": "The lab is not running."},
     "durmus": {"tr": "Laboratuvar durmuş; görevi yeniden başlat.",
@@ -432,7 +442,9 @@ class PoligonIstemci:
         hedef["bind_adres"] = self.gercek_bind_adres
 
         if yontem == "parola_uret":
-            self.hedef_parola = parola_uret()
+            # hydra ag uzerinden dener (saniyede ~150): 4 haneli parola ders suresine sigmazdi
+            basamak = _sinirli_int(self._zorluk_parametreleri().get("basamak", 2), 2, 1, 4)
+            self.hedef_parola = parola_uret(basamak=basamak)
             self.gercek_port = _bos_port_bul(hedef["port"])
             self._servis = SahteGirisServisi(
                 kullanici=hedef["sabit_kullanici"],
@@ -458,8 +470,11 @@ class PoligonIstemci:
 
         elif yontem == "hash_uret":
             p = self._zorluk_parametreleri()
-            basamak = _sinirli_int(p.get("basamak", 4), 4, 1, 8)  # zorluk tanimli degilse 4 (eski davranis)
-            self.hedef_parola = parola_uret(basamak=basamak)
+            # zorluk tanimli degilse 4; rockyou-mini listesinde en cok 4 haneli parolalar var
+            basamak = _sinirli_int(p.get("basamak", 4), 4, 1, 4)
+            # core john'un md5crypt bicimi en fazla 15 karakter kirar: daha uzun parola hic bulunamazdi
+            kelimeler = [k for k in VARSAYILAN_KELIME_LISTESI if len(k) + basamak <= 15]
+            self.hedef_parola = parola_uret(kelimeler, basamak=basamak)
             self._servis = SahteHashDosyasi(
                 kullanici=hedef.get("sabit_kullanici", "ogrenci"),
                 parola=self.hedef_parola,
@@ -605,10 +620,15 @@ class PoligonIstemci:
         sisteme göre değişiyor (bkz. devir belgesi), ama kuralın eklenmiş
         olması her sistemde aynı şekilde doğrulanabilir. (basarili, mesaj)
         döner; basarisizsa mesaj öğrenciye gösterilecek açıklamadır."""
-        basarili, cikti, hata = sudo_ile_calistir(["ufw", "status"], sudo_parolasi)
+        # LC_ALL=C: "Status: inactive" satiri dile gore cevrilmesin
+        basarili, cikti, hata = sudo_ile_calistir(["env", "LC_ALL=C", "ufw", "status"], sudo_parolasi)
+        kod = getattr(self, "arayuz_dili", "tr")
         if not basarili:
             self._bildir("yanlis_denedi")
-            return False, hata or "ufw status okunamadı (yanlış parola olabilir)"
+            return False, hata or _dk.T(_UFW_MESAJ["okunamadi"], kod)
+        if "Status: inactive" in cikti:
+            self._bildir("yanlis_denedi")
+            return False, _dk.T(_UFW_MESAJ["kapali"], kod)
 
         port_str = str(self.gercek_port)
         kural_var = any(
@@ -619,12 +639,9 @@ class PoligonIstemci:
         if kural_var:
             gecen_sure = int(time.time() - (self._baslangic_zamani or time.time()))
             self._otomatik_tamamla(gecen_sure, f"ufw: {port_str} engellendi")
-            return True, "Kural bulundu: port engellenmiş."
+            return True, _dk.T(_UFW_MESAJ["bulundu"], kod)
         self._bildir("yanlis_denedi")
-        return False, (
-            f"'{port_str}' portu için bir DENY/REJECT kuralı bulunamadı. "
-            f"Terminalde 'sudo ufw deny {port_str}' çalıştırdın mı?"
-        )
+        return False, _dk.T(_UFW_MESAJ["kural_yok"], kod, port=port_str)
 
     def fail2ban_durumunu_dogrula(self, sudo_parolasi: str) -> tuple[bool, str]:
         """fail2ban-01: `sudo fail2ban-client status <jail>` çalıştırır.

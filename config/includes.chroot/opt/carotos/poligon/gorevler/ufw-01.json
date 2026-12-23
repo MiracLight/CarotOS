@@ -16,8 +16,8 @@
   },
 
   "ipucu": {
-    "tr": "Bir terminal aç ve şunu çalıştır: sudo ufw deny 9001\nSonra buradaki 'Kontrol Et' düğmesine bas (sudo parolanı bir kez daha, sadece durumu okumak için soracak).",
-    "en": "Open a terminal and run: sudo ufw deny 9001\nThen press 'Check' here (it will ask for your sudo password once more, just to read the status)."
+    "tr": "Bir terminal aç ve sırayla çalıştır:\nsudo ufw enable\nsudo ufw deny 9001\nSonra buradaki 'Kontrol Et' düğmesine bas (sudo parolanı bir kez daha, sadece durumu okumak için soracak).",
+    "en": "Open a terminal and run these in order:\nsudo ufw enable\nsudo ufw deny 9001\nThen press 'Check' here (it will ask for your sudo password once more, just to read the status)."
   },
 
   "hedef": {

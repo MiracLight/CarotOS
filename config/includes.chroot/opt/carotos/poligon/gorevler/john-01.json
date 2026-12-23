@@ -7,8 +7,8 @@
     "en": "Password Hash Cracking"
   },
   "senaryo": {
-    "tr": "Yerel bir hash dosyasında kullanıcının parolası md5crypt biçiminde saklanıyor. john ile yaygın parola listesini deneyerek gerçek parolayı bul. Dosya yolu: aşağıda gösteriliyor.",
-    "en": "A local hash file stores the user's password in md5crypt format. Use john with a common password list to find the real password. The file path is shown below."
+    "tr": "Yerel bir hash dosyasında kullanıcının parolası md5crypt biçiminde saklanıyor. john ile yaygın parola listesini deneyerek gerçek parolayı bul. Dosya yolu: <dosya_yolu>",
+    "en": "A local hash file stores the user's password in md5crypt format. Use john with a common password list to find the real password. File path: <file_path>"
   },
   "ipucu": {
     "tr": "john --format=md5crypt --wordlist=/usr/share/wordlists/rockyou-mini.txt <dosya_yolu>  (sayı ekli parolalar için --rules ekleyebilirsin)",

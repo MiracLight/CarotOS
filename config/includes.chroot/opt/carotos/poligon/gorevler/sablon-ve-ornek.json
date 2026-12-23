@@ -11,13 +11,13 @@
   },
 
   "senaryo": {
-    "tr": "127.0.0.1:2222 adresinde bir SSH benzeri giriş servisi çalışıyor. Kullanıcı adı 'ogrenci'. Hydra ile yaygın parola listesini deneyerek doğru parolayı bul.",
-    "en": "An SSH-like login service is running on 127.0.0.1:2222. The username is 'ogrenci'. Use hydra with a common password list to find the correct password."
+    "tr": "127.0.0.1:2222 adresinde FTP konuşan bir giriş servisi çalışıyor. Kullanıcı adı 'ogrenci'. Hydra ile yaygın parola listesini deneyerek doğru parolayı bul.",
+    "en": "A login service that speaks FTP is running on 127.0.0.1:2222. The username is 'ogrenci'. Use hydra with a common password list to find the correct password."
   },
 
   "ipucu": {
-    "tr": "hydra -l ogrenci -P /usr/share/wordlists/rockyou-mini.txt -s 2222 127.0.0.1 ssh",
-    "en": "hydra -l ogrenci -P /usr/share/wordlists/rockyou-mini.txt -s 2222 127.0.0.1 ssh"
+    "tr": "hydra -l ogrenci -P /usr/share/wordlists/rockyou-mini.txt -s 2222 127.0.0.1 ftp",
+    "en": "hydra -l ogrenci -P /usr/share/wordlists/rockyou-mini.txt -s 2222 127.0.0.1 ftp"
   },
 
   "hedef": {
@@ -34,7 +34,7 @@
     "modul": "flag_uretici",
     "on_ek": null,
     "son_ek": null,
-    "_not": "Oda açılırken bir kez üretilir (flag_uretici.parola_uret()), o odanın ömrü boyunca sabit kalır. Örnek çıktı: 'firewall6773'. secrets modülüyle üretildiği için tahmin edilemez."
+    "_not": "Oda açılırken bir kez üretilir (flag_uretici.parola_uret()), o odanın ömrü boyunca sabit kalır. Örnek çıktı: 'firewall67'. secrets modülüyle üretildiği için tahmin edilemez."
   },
 
   "dogrulama": {
@@ -42,6 +42,19 @@
     "karsilastirma": "birebir_ve_kucuk_harf_duyarsiz",
     "deneme_siniri": null,
     "_not": "deneme_siniri null ise sınırsız deneme hakkı var. Sayı verilirse (örn. 5) o kadar yanlış denemeden sonra görev kilitlenir, öğretmen açar."
+  },
+
+  "_zorluk_notu": "Zorluk = parolanın sonundaki hane sayısı. hydra ağ üzerinden saniyede yaklaşık 150 deneme yapar; parolalar /usr/share/wordlists/rockyou-mini.txt listesinin başındadır (bkz. tools/kelime_listesi.py): kolay saniyeler, orta yaklaşık 10 saniye, zor 2 dakikadan az sürer.",
+  "zorluklar": {
+    "kolay": {
+      "basamak": 1
+    },
+    "orta": {
+      "basamak": 2
+    },
+    "zor": {
+      "basamak": 3
+    }
   },
 
   "puan": 100,

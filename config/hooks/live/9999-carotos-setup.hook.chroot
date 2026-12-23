@@ -17,6 +17,11 @@ chmod 644 /usr/share/applications/carotos-security-panel.desktop
 # yalnizca x-www-browser ayarlanir. Hata olursa derleme dursun.
 update-alternatives --set x-www-browser /usr/bin/firefox-esr
 
+# john Debian'da /usr/sbin'de durur; normal kullanicinin PATH'i orayi icermez ve "john" komutu
+# "bulunamadi" verir (Poligon'un john gorevi ve rehberler duz "john" yazar).
+[ -x /usr/sbin/john ] || { echo "CarotOS HATA: /usr/sbin/john yok" >&2; exit 1; }
+ln -sf /usr/sbin/john /usr/local/bin/john
+
 # fail2ban'ı açılışta otomatik başlat
 systemctl enable fail2ban
 
