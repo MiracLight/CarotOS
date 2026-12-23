@@ -27,6 +27,8 @@ fi
 OPT=""; MASAUSTU=""; EK=""; EXEC=""; EXEC_ABS=""; ESKI=""; COMPAT=""; BIN=""; PNG_AD=""; BAGIMLI=""; ONERILEN=""; ONERI=""; ACIKLAMA=""
 # ONERILEN -> Recommends (apt varsayilan kurar), ONERI -> Suggests (kurmaz). rkhunter Recommends'i exim4/ruby ceker:
 # guvenlik dagitiminda istenmez, bu yuzden Suggests (ISO'da hook'lar zaten kurar).
+# DIKKAT: yayinlanmis bir pakete YENI Depends/Recommends eklemek onu Magaza'nin Guncelle dugmesinde tutar
+# (apt-get upgrade yeni paket kurmaz). Yeni ek paket Suggests olur, uygulama kurmayi kendisi onerir.
 HICOLOR="usr/share/icons/hicolor"
 UYG_BAGIMLI="python3, python3-gi, gir1.2-gtk-3.0, python3-gi-cairo, carotos-ortak (>= $ORTAK_MIN)"
 case "$PAKET" in
@@ -60,7 +62,7 @@ security-panel)
  Guvenlik duvari, ag durumu ve Nmap taramalari icin tek pencere." ;;
 magaza)
     OPT=magaza; MASAUSTU=carotos-magaza; EXEC=carotos-magaza.py; BAGIMLI="$UYG_BAGIMLI, carotos-yardimci"
-    ONERILEN="carotos-widget"
+    ONERI="carotos-widget"
     EK="$HICOLOR/256x256/apps/carotos-magaza.png $HICOLOR/scalable/apps/carotos-magaza.svg usr/share/pixmaps/carotos-magaza.png"
     ACIKLAMA="CarotOS Magaza: secilmis uygulama katalogu
  Aciklamali, secilmis uygulamalari kurmak ve guncellemek icin arac." ;;
@@ -109,7 +111,7 @@ fi'
 if [ -z "${DPKG_ROOT:-}" ]; then systemctl daemon-reload >/dev/null 2>&1 || true; fi' ;;
 poligon)
     OPT=poligon; MASAUSTU=carotos-poligon-ogrenci; EXEC="ogrenci_uygulama.py ogretmen_uygulama.py"
-    BAGIMLI="$UYG_BAGIMLI"; ONERILEN="nmap, hydra, john, sqlmap, tshark, ufw, fail2ban, curl, netcat-openbsd, xxd"
+    BAGIMLI="$UYG_BAGIMLI"; ONERILEN="nmap, hydra, john, sqlmap, tshark, ufw, fail2ban"; ONERI="curl, netcat-openbsd, xxd"
     EK="usr/share/applications/carotos-poligon-ogretmen.desktop $HICOLOR/256x256/apps/carotos-poligon-ogrenci.png $HICOLOR/256x256/apps/carotos-poligon-ogretmen.png usr/share/wordlists/rockyou-mini.txt"
     # john /usr/sbin'de: ISO'da hook /usr/local/bin'e baglar. Paket /usr/local'e yazamaz (Debian politikasi); apt ile
     # guncellenen kurulumlarda bag /usr/bin'de kurulur (dosya listesinde degil: john paketiyle cakismaz)

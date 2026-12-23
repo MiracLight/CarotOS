@@ -152,8 +152,9 @@ class IpucuKomutlariTesti(unittest.TestCase):
 
     def test_paketler_listede_ve_onerilenlerde(self):
         liste = {s.strip() for s in oku("config/package-lists/carotos.list.chroot").splitlines()}
-        onerilen = re.search(r'(?m)^poligon\)$.*?ONERILEN="([^"]+)"', oku("tools/apt/paket-yap.sh"), re.S).group(1)
-        onerilen = {s.strip() for s in onerilen.split(",")}
+        blok = re.search(r"(?ms)^poligon\)$.*?;;$", oku("tools/apt/paket-yap.sh")).group(0)
+        # Recommends ya da Suggests: sonradan eklenenler Suggests'te durur (Recommends yukseltmeyi tutar)
+        onerilen = {s.strip() for d in re.findall(r'ONER(?:I|ILEN)="([^"]+)"', blok) for s in d.split(",")}
         gecen = set()
         for yol in glob.glob(os.path.join(INC, "poligon", "gorevler", "*.json")):
             with open(yol, encoding="utf-8") as f:

@@ -114,6 +114,9 @@ class DepoYapilandirmasi(unittest.TestCase):
         self.assertIn("remove|purge)", p)                      # yukseltmede (upgrade) silmez
         self.assertNotRegex(p, r"(?m)^\s*ONERILEN=.*rkhunter")  # rkhunter Recommends exim4/ruby ceker: Suggests
         self.assertIn("$AD/surumler", p)                       # surum paket basina tablodan gelir
+        # sonradan eklenen ek paketler Recommends olursa Magaza'nin Guncelle dugmesi paketi tutar
+        self.assertIn('ONERI="carotos-widget"', p)
+        self.assertIn('ONERI="curl, netcat-openbsd, xxd"', p)
         self.assertIn("carotos-ortak (>= $ORTAK_MIN)", p)
         t = oku("test-paket.sh")
         for parca in ("yukseltmede eski dosya kaldi", "kalintisi", "kalinti dosya var", "tekrarlanabilir degil",
