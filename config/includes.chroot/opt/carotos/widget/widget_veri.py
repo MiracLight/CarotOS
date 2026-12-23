@@ -26,6 +26,8 @@ ORTAM = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C"}
 ARAC_DIZINLERI = ("/usr/bin", "/usr/sbin", "/bin", "/sbin")
 TARAMA_EN_BUYUK_ONEK = 24           # yalniz kendi /24 ag: etik kurali /24ten genisini disarisi sayar
 _HATA_SOYLENDI = set()
+# DHCP istemcisi (68, 546) ve mDNS (5353): Sistem Sagligi ile ayni olcu, "aga acik hizmet" sayilmaz
+BEKLENEN_UDP = (68, 546, 5353)
 
 
 def arac(ad):
@@ -477,8 +479,9 @@ class Toplayici:
                 k = (proto, port)
                 # yalniz geri donguye baglananlar disindaki her dinleyici aga aciktir (belirli arayuz adresi dahil)
                 dinleyen[k] = dinleyen.get(k, False) or not yerel
-        liste = sorted(({"proto": k[0], "port": k[1], "herkese": v} for k, v in dinleyen.items()),
-                       key=lambda d: (not d["herkese"], d["port"], d["proto"]))
+        liste = sorted(({"proto": k[0], "port": k[1], "herkese": v,
+                         "beklenen": k[0] == "udp" and k[1] in BEKLENEN_UDP} for k, v in dinleyen.items()),
+                       key=lambda d: (d["beklenen"], not d["herkese"], d["port"], d["proto"]))
         sonuc = {"dinleyen": liste, "kurulu": kurulu}
         self.son["baglanti"] = sonuc
         return sonuc
@@ -804,7 +807,7 @@ class Toplayici:
         self._guv_is.tetikle()
         b = self.baglantilar()
         s = dict(self._guv_is.sonuc or {"bekle": True})
-        s["acik_port"] = sum(1 for d in b["dinleyen"] if d["herkese"])
+        s["acik_port"] = sum(1 for d in b["dinleyen"] if d["herkese"] and not d["beklenen"])
         self.son["guvenlik"] = s
         return s
 

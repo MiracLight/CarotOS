@@ -28,6 +28,7 @@ HUCRE_ARALIK = 12           # hucreler (ve widget'lar) arasi bosluk
 IZGARA_KENAR = 16           # calisma alani kenarindan bosluk
 REF_HUCRE = (100, 102)      # onizleme icin temsili hucre
 HUCRE_SINIRI = 200          # ayar dosyasindaki sayilar icin akil siniri
+DOCK_PAYI = 56              # yer ayirmayan alt dock'un (plank, 44 px simge) gorunen yuksekligi
 
 KIMLIK = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 ARAYUZ = re.compile(r"^[A-Za-z0-9._@:-]{1,16}$")
@@ -44,15 +45,32 @@ def kesisir(p, q):
     return not (p[0] + p[2] <= q[0] or q[0] + q[2] <= p[0] or p[1] + p[3] <= q[1] or q[1] + q[3] <= p[1])
 
 
-class Izgara:
-    """Calisma alanini (panel haric) sabit hucrelere boler."""
+def dock_payi(ekran, alan, docklar):
+    """Alt kenarda yer ayirmayan genis bir dock varsa kartlarin altta birakacagi pay (px), yoksa 0.
+    ekran ve alan monitorun (x, y, gen, yuk) dikdortgeni ve calisma alani; docklar DOCK turu pencereler.
+    Kartlar ekranin alt kenarina hic degmedigi icin bu olcuye takilmaz."""
+    x, y, w, h = ekran
+    alt = y + h
+    if alan[1] + alan[3] < alt:        # bir panel ya da dock alttan zaten yer ayirmis
+        return 0
+    for dx, dy, dw, dh in docklar:
+        if dy + dh >= alt and dw >= w // 2 and dh <= h // 4 and dx < x + w and dx + dw > x:
+            return min(dh, DOCK_PAYI)
+    return 0
 
-    def __init__(self, x, y, w, h):
+
+class Izgara:
+    """Calisma alanini (panel haric) sabit hucrelere boler. alt_pay (plank) satir sayisini degistirmez,
+    yalniz hucreleri kisaltir: dock acilip kapaninca kartlar yer degistirmez."""
+
+    def __init__(self, x, y, w, h, alt_pay=0):
         k, a = IZGARA_KENAR, HUCRE_ARALIK
         self.alan = (int(x), int(y), int(w), int(h))
         iw, ih = max(1, w - 2 * k), max(1, h - 2 * k)
         self.sutun = max(1, int((iw + a) // (HUCRE_HEDEF[0] + a)))
         self.satir = max(1, int((ih + a) // (HUCRE_HEDEF[1] + a)))
+        self.alt_pay = int(alt_pay)
+        ih = max(1, ih - self.alt_pay)
         self.hw = max(1.0, (iw - (self.sutun - 1) * a) / float(self.sutun))
         self.hh = max(1.0, (ih - (self.satir - 1) * a) / float(self.satir))
         self.x0, self.y0, self.a = x + k, y + k, a

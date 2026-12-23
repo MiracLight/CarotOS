@@ -4802,6 +4802,7 @@
   "e.g. http://localhost": "उदा. http://localhost",
   "e.g. port 80": "जैसे पोर्ट 80",
   "e.g. ssh, ftp": "जैसे: ssh, ftp",
+  "expected": "अपेक्षित",
   "expired": "समय समाप्त",
   "fail2ban": "fail2ban",
   "fail2ban automatically notices repeated failed login attempts and temporarily blocks that address. The 'sshd' jail is already configured on this system. Your task: read its status and confirm it with the 'Check' button here. You won't write any rules, only read.": "fail2ban स्वचालित रूप से बार-बार विफल लॉगिन प्रयासों को पहचानता है और उस पते को अस्थायी रूप से ब्लॉक कर देता है। इस सिस्टम पर 'sshd' जेल पहले से कॉन्फ़िगर है। आपका कार्य: इसकी स्थिति पढ़ें और यहाँ 'Check' बटन के साथ इसकी पुष्टि करें। आप कोई नियम नहीं लिखेंगे, केवल पढ़ेंगे।",

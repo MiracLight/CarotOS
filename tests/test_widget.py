@@ -79,6 +79,17 @@ class IzgaraTesti(unittest.TestCase):
         self.assertLess(kucuk[0], 9)
         self.assertEqual(duzen.Izgara(0, 0, 1366, 768).yerlesim(secim)[0], (9, 4, 3, 2))
 
+    def test_alt_dock_altinda_kart_kalmaz_ve_yer_degistirmez(self):
+        ekran, alan, plank = (0, 0, 958, 994), (0, 33, 958, 961), (0, 866, 958, 128)
+        self.assertEqual(duzen.dock_payi(ekran, alan, [(0, 0, 958, 33), plank]), duzen.DOCK_PAYI)
+        self.assertEqual(duzen.dock_payi(ekran, alan, [(0, 0, 958, 33)]), 0)            # yalniz ust panel
+        self.assertEqual(duzen.dock_payi(ekran, (0, 33, 958, 913), [plank]), 0)         # yer zaten ayrilmis
+        self.assertEqual(duzen.dock_payi(ekran, alan, [(16, 872, 340, 106)]), 0)        # kendi kartimiz
+        once, sonra = duzen.Izgara(*alan), duzen.Izgara(*alan, alt_pay=duzen.DOCK_PAYI)
+        self.assertEqual((once.sutun, once.satir), (sonra.sutun, sonra.satir))
+        _x, y, _w, h = sonra.dikdortgen(0, sonra.satir - 1, 1, 1)
+        self.assertLessEqual(y + h, 33 + 961 - duzen.DOCK_PAYI)
+
 
 SEMA = {"saat": {"alanlar": [("saniye", "acik", {}, None, False), ("saydamlik", "kaydir", {}, (0.4, 1.0), 0.8),
                              ("vurgu", "secim", {}, [("turuncu", ""), ("mavi", "")], "turuncu"),
@@ -168,10 +179,11 @@ class ToplayiciTesti(unittest.TestCase):
               + satir("00000000", 50000, "01"))
         a.yaz("proc/net/tcp6", baslik + satir("0" * 24 + "01000000", 25, uzak="0" * 32 + ":0000")
               + satir("0000000000000000FFFF00000100007F", 26, uzak="0" * 32 + ":0000"))
+        a.yaz("proc/net/udp", baslik + satir("00000000", 5353, "07") + satir("6C01A8C0", 68, "07"))
         b = veri.Toplayici(kok=a.kok).baglantilar()
-        acik = {(d["proto"], d["port"]): d["herkese"] for d in b["dinleyen"]}
+        acik = {(d["proto"], d["port"]): d["herkese"] and not d["beklenen"] for d in b["dinleyen"]}
         self.assertEqual(acik, {("tcp", 22): True, ("tcp", 631): False, ("tcp", 8080): True, ("tcp", 25): False,
-                                ("tcp", 26): False})
+                                ("tcp", 26): False, ("udp", 68): False, ("udp", 5353): False})
         self.assertEqual(b["kurulu"], 1)
 
     def test_sicaklik_hwmon_ve_bolge(self):

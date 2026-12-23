@@ -22,6 +22,7 @@ from __future__ import annotations
 import os
 import sys
 import time
+import warnings
 
 sys.dont_write_bytecode = True
 os.environ.setdefault("NO_AT_BRIDGE", "1")
@@ -36,6 +37,8 @@ from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 import cairo  # noqa: E402
 
 GLib.set_prgname("carotos-widget")
+# etkin pencereyi ogrenmenin GTK3'te baska yolu yok; uyari gunluge dusmesin
+warnings.filterwarnings("ignore", message=r".*get_active_window is deprecated", category=DeprecationWarning)
 
 import etik_koruma  # noqa: E402
 import tema  # noqa: E402
@@ -648,6 +651,7 @@ class Uygulama(Gtk.Application):
         self._kaydet_id = 0
         self._veri_id = 0
         self._izgara = None
+        self._dock_payi = None
         self._relayout_id = 0
         self._terim = {}
         self._son_oto_tara = {}
@@ -657,6 +661,7 @@ class Uygulama(Gtk.Application):
     def do_startup(self):
         Gtk.Application.do_startup(self)
         tema.uygula("dark", "#ff8a3d")
+        Gtk.Window.set_default_icon_name("carotos-widget")
         ekran = Gdk.Screen.get_default()
         self.toplayici = veri.Toplayici()
         self.toplayici.degisti = lambda: GLib.idle_add(self._veri_geldi)
@@ -707,11 +712,29 @@ class Uygulama(Gtk.Application):
         mon = d.get_primary_monitor() or d.get_monitor(0)
         return mon.get_workarea()
 
+    @staticmethod
+    def dock_payi():
+        d = Gdk.Display.get_default()
+        mon = d.get_primary_monitor() or d.get_monitor(0)
+        g, wa = mon.get_geometry(), mon.get_workarea()
+        docklar = []
+        Gdk.error_trap_push()                 # pencere sorgu sirasinda kapanirsa surec cokmesin
+        try:
+            for w in Gdk.Screen.get_default().get_window_stack() or []:
+                if w.get_type_hint() == Gdk.WindowTypeHint.DOCK:
+                    r = w.get_frame_extents()
+                    docklar.append((r.x, r.y, r.width, r.height))
+        finally:
+            Gdk.error_trap_pop_ignored()
+        return duzen.dock_payi((g.x, g.y, g.width, g.height), (wa.x, wa.y, wa.width, wa.height), docklar)
+
     def izgara(self):
         wa = self.calisma_alani()
         alan = (wa.x, wa.y, wa.width, wa.height)
-        if self._izgara is None or self._izgara.alan != alan:
-            self._izgara = duzen.Izgara(*alan)
+        if self._dock_payi is None:           # surukleme sirasinda her seferinde sorulmaz; _izgara_denetle tazeler
+            self._dock_payi = self.dock_payi()
+        if self._izgara is None or self._izgara.alan != alan or self._izgara.alt_pay != self._dock_payi:
+            self._izgara = duzen.Izgara(*alan, alt_pay=self._dock_payi)
         return self._izgara
 
     def bos_mu(self, h, haric=None):
@@ -730,9 +753,11 @@ class Uygulama(Gtk.Application):
         return False
 
     def _izgara_denetle(self):
-        """Calisma alani (panel, cozunurluk) degistiyse yeniden yerlestir."""
+        """Calisma alani (panel, cozunurluk) ya da alt dock degistiyse yeniden yerlestir."""
         wa = self.calisma_alani()
-        if self._izgara is not None and self._izgara.alan != (wa.x, wa.y, wa.width, wa.height):
+        self._dock_payi = self.dock_payi()
+        if self._izgara is not None and (self._izgara.alan != (wa.x, wa.y, wa.width, wa.height)
+                                         or self._izgara.alt_pay != self._dock_payi):
             self._ekran_degisti()
 
     # -- islemler -------------------------------------------------------------
@@ -913,6 +938,33 @@ class Uygulama(Gtk.Application):
             self.tazele(ilgili, ARKA_KAYNAKLAR)
         return False
 
+    def _ortulme_denetle(self):
+        """Bilesik yonetici (picom) acikken X "ortuldun" bildirmez: ETKIN pencere karti tamamen kapliyorsa o kart
+        icin veri okunmaz. Yalniz etkin pencereye bakilir: kucultulmus pencereler GDK'ye gorunur gibi gelir, ama
+        etkin olamaz; boylece gorunen bir kart asla donmaz. Bilesik yonetici kapaliyken gorunurluk olayi yeter."""
+        saydamlar = [p for p in self.pencereler if p.saydam]
+        if not saydamlar:
+            return
+        etkin, cerceve = Gdk.Screen.get_default().get_active_window(), None
+        Gdk.error_trap_push()
+        try:
+            if etkin is not None and etkin.get_type_hint() not in (Gdk.WindowTypeHint.DOCK, Gdk.WindowTypeHint.DESKTOP):
+                r = etkin.get_frame_extents()
+                cerceve = (r.x, r.y, r.width, r.height)
+        finally:
+            Gdk.error_trap_pop_ignored()
+        acilan = []
+        for p in saydamlar:
+            x, y, w, h = p.kon
+            ortulu = bool(cerceve) and not p.duzen and cerceve[0] <= x and cerceve[1] <= y and \
+                cerceve[0] + cerceve[2] >= x + w and cerceve[1] + cerceve[3] >= y + h
+            if ortulu != p.ortulu:
+                p.ortulu = ortulu
+                if not ortulu:
+                    acilan.append(p)
+        if acilan:
+            self.tazele(acilan)
+
     def _zaman_vadesi(self, p, simdi):
         """Saat/takvim/terim: gosterilecek an degistiyse True."""
         tur = p.k["tur"]
@@ -942,6 +994,7 @@ class Uygulama(Gtk.Application):
         if vadesi:
             self.tazele(vadesi)
         if self._tik % 3 == 0:
+            self._ortulme_denetle()
             self._izgara_denetle()
             anahtar = self.duvar.calisma_alani_anahtari()
             if anahtar != self._calisma_alani_anahtari:

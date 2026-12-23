@@ -4835,6 +4835,7 @@
   "e.g. port 80": "ex.: port 80",
   "e.g. ssh, ftp": "ex.: ssh, ftp",
   "en_US.UTF-8": "en_US.UTF-8",
+  "expected": "esperado",
   "expired": "expirado",
   "fail2ban": "fail2ban",
   "fail2ban automatically notices repeated failed login attempts and temporarily blocks that address. The 'sshd' jail is already configured on this system. Your task: read its status and confirm it with the 'Check' button here. You won't write any rules, only read.": "O fail2ban percebe automaticamente tentativas repetidas de login malsucedidas e bloqueia temporariamente esse endereço. A jail 'sshd' já está configurada neste sistema. Sua tarefa: ler o status dela e confirmar com o botão 'Verificar' aqui. Você não vai escrever nenhuma regra, só ler.",

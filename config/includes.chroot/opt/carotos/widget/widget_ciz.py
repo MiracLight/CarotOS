@@ -910,13 +910,14 @@ PORT_ADLARI = {22: "SSH", 53: "DNS", 67: "DHCP", 68: "DHCP", 80: "HTTP", 123: "N
 
 def ciz_baglanti(t, v):
     b = v.son.get("baglanti") or {"dinleyen": [], "kurulu": 0}
-    acik = sum(1 for d in b["dinleyen"] if d["herkese"])
+    acik = sum(1 for d in b["dinleyen"] if d["herkese"] and not d.get("beklenen"))
+    yerel = sum(1 for d in b["dinleyen"] if not d["herkese"])
     ust = t.kart(T({"tr": "Açık portlar", "en": "Open ports"}), "%d %s" % (b["kurulu"], T({"tr": "bağlantı", "en": "conn."})))
     gw = t.w - 32
     gs, _ = t.yaz(str(acik), 16, ust - 6, 26, t.yesil if acik == 0 else (t.sari if acik <= 2 else t.kirmizi), kalin=True)
     t.yaz(T({"tr": "dışarıya açık port", "en": "ports open to the network"}), 26 + gs, ust, 11, t.soluk,
           genislik=gw - gs - 10)
-    t.yaz("%s %d" % (T({"tr": "yalnız bu cihaz:", "en": "local only:"}), len(b["dinleyen"]) - acik), 26 + gs, ust + 15,
+    t.yaz("%s %d" % (T({"tr": "yalnız bu cihaz:", "en": "local only:"}), yerel), 26 + gs, ust + 15,
           9.5, t.silik, genislik=gw - gs - 10)
     yy = ust + 40
     for i, d in enumerate(b["dinleyen"]):
@@ -927,8 +928,13 @@ def ciz_baglanti(t, v):
         t.yaz(d["proto"].upper(), 36, yy + 2, 9, t.soluk, hiza="orta", kalin=True)
         t.yaz(str(d["port"]), 66, yy, 11.5, mono=True)
         t.yaz(PORT_ADLARI.get(d["port"], ""), 126, yy + 1, 10.5, t.silik, genislik=max(1, gw - 186))
-        t.yaz(T({"tr": "ağa açık", "en": "network"}) if d["herkese"] else T({"tr": "yerel", "en": "local"}), 16 + gw,
-              yy + 1, 10, t.kirmizi if d["herkese"] else t.vurgu, hiza="sag")
+        if d.get("beklenen"):
+            etiket, renk = T({"tr": "beklenen", "en": "expected"}), t.silik
+        elif d["herkese"]:
+            etiket, renk = T({"tr": "ağa açık", "en": "network"}), t.kirmizi
+        else:
+            etiket, renk = T({"tr": "yerel", "en": "local"}), t.vurgu
+        t.yaz(etiket, 16 + gw, yy + 1, 10, renk, hiza="sag")
         yy += 21
 
 
