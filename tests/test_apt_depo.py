@@ -129,7 +129,7 @@ class DepoYapilandirmasi(unittest.TestCase):
                 tablo[ad] = (sur, ortak_min)
         self.assertEqual(set(tablo), {"ortak", "gsd", "former", "health", "usb", "security-panel", "magaza", "paket", "kurtarma",
                                       "carotene", "filenor", "carotpot", "poligon", "welcome", "acikla",
-                                      "sleek", "yardimci"})
+                                      "sleek", "yardimci", "widget"})
         for ad, (sur, ortak_min) in tablo.items():
             if ad != "ortak":
                 self.assertRegex(ortak_min, r"^\d+\.\d+\.\d+$", ad)

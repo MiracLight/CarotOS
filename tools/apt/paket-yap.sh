@@ -127,8 +127,6 @@ welcome)
  Ilk oturumda acilan, Linux ve CarotOS uygulamalarini konu konu anlatan tanitim rehberi." ;;
 widget)
     OPT=widget; MASAUSTU=carotos-widget; EXEC=carotos-widget.py; EXEC_ABS="usr/bin/carotos-widget"
-    # yayin surum tablosuna (tools/apt/surumler) ilk yayinda eklenir; ceviriler 1.4.5 ortak'ta
-    SURUM="${SURUM:-1.4.5}"; ORTAK_MIN="${ORTAK_MIN:-1.4.5}"
     BAGIMLI="python3, python3-gi, gir1.2-gtk-3.0, python3-gi-cairo, carotos-ortak (>= $ORTAK_MIN)"
     ONERILEN="carotos-magaza, carotos-gsd, nmap, iputils-ping"
     EK="usr/bin/carotos-widget etc/xdg/autostart/carotos-widget.desktop $HICOLOR/scalable/apps/carotos-widget.svg"

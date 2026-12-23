@@ -328,8 +328,8 @@ Presentation {
     CarotSlayt {
         etiket: t("Karşılama", "Welcome")
         baslik: t("İlk girişte seni karşılar", "It greets you on first login")
-        metin: t("Neyi öğrenmek istediğini seçersin, Karşılama gerisini sırayla anlatır. Toplam 31 sayfa, istediğin yerden devam edebilirsin.",
-                 "You choose what you want to learn and Welcome explains the rest in order. There are 31 pages and you can pick up wherever you left off.")
+        metin: t("Neyi öğrenmek istediğini seçersin, Karşılama gerisini sırayla anlatır. Toplam 32 sayfa, istediğin yerden devam edebilirsin.",
+                 "You choose what you want to learn and Welcome explains the rest in order. There are 32 pages and you can pick up wherever you left off.")
         simgeler: ["s-karsilama.png"]
     }
     CarotSlayt {
