@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 
@@ -189,6 +190,39 @@ class NoktaListesi(GeciciDizin):
         self.assertFalse(K.aralik_doldu_mu("oto", 10, self.noktalar, simdi))   # 5 dk once
         self.assertTrue(K.aralik_doldu_mu("oto", 3, self.noktalar, simdi))     # 5 dk >= 3 dk
         self.assertTrue(K.aralik_doldu_mu("oto", 10, os.path.join(self.kok, "bos"), simdi))  # hic yok
+
+
+class DerlemeNoktasi(unittest.TestCase):
+    """1.4 ISO'suna derleme sirasinda alinan bir nokta girmisti: geri yukleyen hesabini kaybediyordu."""
+
+    def setUp(self):
+        self.kok = tempfile.mkdtemp(prefix="kurtarma-derleme-")
+        self.addCleanup(shutil.rmtree, self.kok, True)
+
+    def _yaz(self, yol, metin):
+        tam = os.path.join(self.kok, yol)
+        os.makedirs(os.path.dirname(tam), exist_ok=True)
+        with open(tam, "w", encoding="utf-8") as fh:
+            fh.write(metin)
+        return tam
+
+    def test_hesapsiz_nokta_geri_yuklenmez_ve_hicbir_sey_calismaz(self):
+        nid = "20261123-211555"
+        self._yaz("noktalar/%s/meta.json" % nid, '{"id": "%s"}' % nid)
+        self._yaz("noktalar/%s/etc/passwd" % nid, "root:x:0:0::/root:/bin/bash\nnobody:x:65534:65534::/:/x\n")
+        sistem = self._yaz("passwd", "root:x:0:0::/root:/bin/bash\nali:x:1000:1000::/home/ali:/bin/bash\n")
+        cagri = []
+        with self.assertRaises(K.KurtarmaHatasi) as h:
+            K.nokta_geri_yukle(lambda *a: cagri.append(a) or (0, ""), nid,
+                               kok=os.path.join(self.kok, "noktalar"), sistem_passwd=sistem)
+        self.assertEqual((h.exception.kod, cagri), ("kullanicisiz_nokta", []))
+
+    def test_chroot_icinde_otomatik_nokta_alinmaz(self):
+        with mock.patch.object(K, "chroot_mu", return_value=True):
+            self.assertEqual(K.oto_guncelleme_oncesi(None, kok=self.kok), {"atlandi": "chroot"})
+        self.assertFalse(K.chroot_mu(self.kok, os.path.join(self.kok, "yok")))
+        os.makedirs(os.path.join(self.kok, "baska"))
+        self.assertTrue(K.chroot_mu(self.kok, os.path.join(self.kok, "baska")))
 
 
 class RsyncKomutlari(unittest.TestCase):

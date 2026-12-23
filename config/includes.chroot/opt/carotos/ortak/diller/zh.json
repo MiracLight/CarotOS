@@ -4194,6 +4194,7 @@
   "This operation only works on PDF files: {ad}": "此操作仅适用于 PDF 文件：{ad}",
   "This package does not come from the CarotOS or Debian repository; it can run code with administrator rights during installation. Install only from a source you trust.": "此软件包并非来自 CarotOS 或 Debian 软件源；安装过程中它可以以管理员权限运行代码。请只安装来自你信任的来源的软件包。",
   "This package is not for this computer's architecture.": "此软件包不适用于这台电脑的架构。",
+  "This point has no user account (it may have been taken while the ISO was built). Restoring it would delete your account, so it was blocked; you can delete the point.": "此还原点中没有任何用户账户（可能是在制作 ISO 时创建的）。还原它会删除您的账户，因此已被阻止；您可以删除该还原点。",
   "This result is from the root audit at {time} and may be out of date. Use “Full audit as root” for a current result.": "这个结果来自 {time} 的 root 审计，可能已经过时。要获得最新结果，请使用“以 root 身份完整审计”。",
   "This returns /etc and /root to their state at that point; any system setting changes made since then are lost. You can also ask it to install packages that were present then but are missing now.": "这会将 /etc 和 /root 恢复到该恢复点时的状态;此后所做的系统设置更改都会丢失。你也可以让它重新安装当时存在但现在缺失的软件包。",
   "This setting only affects that one connection; protection stays on for other networks. These measures reduce exposure; they do not guarantee full privacy.": "此设置只影响该连接；其他网络仍保持保护。这些措施只能减少暴露，不能保证完全隐私。",

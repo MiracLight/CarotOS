@@ -96,6 +96,10 @@ METIN = {
                    "en": "The name is too long or has a character that isn't allowed."},
     "hata_rsync": {"tr": "Kopyalama sırasında bir hata oldu, hiçbir şey değişmedi.",
                   "en": "Something went wrong while copying; nothing was changed."},
+    "hata_kullanicisiz": {"tr": "Bu noktada kullanıcı hesabı yok (ISO hazırlanırken alınmış olabilir). Geri "
+                                "yüklenirse hesabın silineceği için engellendi; noktayı silebilirsin.",
+                          "en": "This point has no user account (it may have been taken while the ISO was built). "
+                                "Restoring it would delete your account, so it was blocked; you can delete the point."},
     "hata_yetki": {"tr": "İşlem iptal edildi ya da yetki alınamadı.",
                   "en": "The action was cancelled or authorization failed."},
     "hata_genel": {"tr": "Bir şeyler ters gitti.", "en": "Something went wrong."},
@@ -130,7 +134,7 @@ METIN = {
 METIN = dil.zenginlestir(METIN)
 HATA_ANAHTARLARI = {
     "disk_dolu": "hata_disk_dolu", "gecersiz_etiket": "hata_etiket",
-    "rsync_hata": "hata_rsync", "__YETKI_YOK__": "hata_yetki",
+    "rsync_hata": "hata_rsync", "__YETKI_YOK__": "hata_yetki", "kullanicisiz_nokta": "hata_kullanicisiz",
     "__BOS_CIKTI__": "hata_yetki",
 }
 

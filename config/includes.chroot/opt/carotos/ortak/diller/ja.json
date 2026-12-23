@@ -4194,6 +4194,7 @@
   "This operation only works on PDF files: {ad}": "この操作はPDFファイルでのみ使えます: {ad}",
   "This package does not come from the CarotOS or Debian repository; it can run code with administrator rights during installation. Install only from a source you trust.": "このパッケージは CarotOS や Debian のリポジトリのものではなく、インストール中に管理者権限でコードを実行できます。信頼できる入手元のものだけをインストールしてください。",
   "This package is not for this computer's architecture.": "このパッケージは、このコンピューターのアーキテクチャ用ではありません。",
+  "This point has no user account (it may have been taken while the ISO was built). Restoring it would delete your account, so it was blocked; you can delete the point.": "このポイントにはユーザーアカウントがありません（ISO の作成中に作られた可能性があります）。復元するとアカウントが削除されるため、実行を止めました。ポイントは削除できます。",
   "This result is from the root audit at {time} and may be out of date. Use “Full audit as root” for a current result.": "この結果は {time} のrootでの監査のもので、古くなっている可能性があります。最新の結果は「rootで完全監査」を使ってください。",
   "This returns /etc and /root to their state at that point; any system setting changes made since then are lost. You can also ask it to install packages that were present then but are missing now.": "これは /etc と /root をそのポイント時点の状態に戻します。それ以降に行ったシステム設定の変更は失われます。当時あって今はないパッケージを再インストールさせることもできます。",
   "This setting only affects that one connection; protection stays on for other networks. These measures reduce exposure; they do not guarantee full privacy.": "この設定は、その接続にのみ影響します。ほかのネットワークでは保護がオンのままです。これらの対策は露出を減らすもので、完全なプライバシーを保証するものではありません。",

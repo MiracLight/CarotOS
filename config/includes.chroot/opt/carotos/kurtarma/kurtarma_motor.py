@@ -132,6 +132,27 @@ def canli_sistem_mi(cmdline_yolu="/proc/cmdline"):
     return "boot=live" in icerik or " live-media" in (" " + icerik)
 
 
+def chroot_mu(kok_yolu="/", init_kok="/proc/1/root"):
+    """ISO derlemesi ya da baska bir chroot icinde miyiz? Orada kurtarma noktasi ALINMAZ: derleme sirasinda
+    alinan nokta ISO'ya giriyor, geri yuklenince kullanici hesabini siliyordu."""
+    try:
+        a, b = os.stat(kok_yolu), os.stat(os.path.join(init_kok, "."))
+    except OSError:
+        return False
+    return (a.st_dev, a.st_ino) != (b.st_dev, b.st_ino)
+
+
+def hesap_var_mi(passwd_yolu):
+    """passwd dosyasinda insan kullanici (uid 1000-59999) var mi? Dosya yoksa None."""
+    try:
+        with open(passwd_yolu, encoding="utf-8", errors="replace") as fh:
+            satirlar = fh.read().splitlines()
+    except OSError:
+        return None
+    return any(len(p) > 2 and p[2].isdigit() and 1000 <= int(p[2]) < 60000
+               for p in (s.split(":") for s in satirlar))
+
+
 def surum_oku(yol="/etc/os-release"):
     veri = {}
     try:
@@ -336,11 +357,15 @@ def nokta_sil(nokta_id, kok=NOKTALAR_DIZINI):
     shutil.rmtree(yol)
 
 
-def nokta_geri_yukle(calistir, nokta_id, kok=NOKTALAR_DIZINI, paketleri_de_kur=False):
+def nokta_geri_yukle(calistir, nokta_id, kok=NOKTALAR_DIZINI, paketleri_de_kur=False,
+                     sistem_passwd="/etc/passwd"):
     meta = nokta_oku(nokta_id, kok)
     if meta is None:
         raise KurtarmaHatasi("nokta_yok")
     yol = nokta_yolu(nokta_id, kok)
+    # Kullanici hesabi icermeyen bir /etc geri yuklenirse hesap ve parola silinir: hicbir sey yapmadan dur
+    if hesap_var_mi(os.path.join(yol, "etc", "passwd")) is False and hesap_var_mi(sistem_passwd):
+        raise KurtarmaHatasi("kullanicisiz_nokta")
     sonuc = {"parcalar": {}}
     for ad, hedef_sistem in PARCALAR:
         kaynak = os.path.join(yol, ad)
@@ -375,6 +400,8 @@ def oto_guncelleme_oncesi(calistir, kok=NOKTALAR_DIZINI, ayarlar=None):
     """apt kancasinin (DPkg::Pre-Invoke) cagirdigi islev: ayar kapaliysa ya da
     araya az zaman girdiyse sessizce hicbir sey yapmaz (apt islemini ASLA
     durdurmaz -- cagiran taraf cikis kodunu yok sayar)."""
+    if chroot_mu():
+        return {"atlandi": "chroot"}
     ayarlar = ayarlar if ayarlar is not None else ayarlari_oku()
     if not ayarlar["oto_guncelleme_oncesi"]:
         return {"atlandi": "kapali"}
