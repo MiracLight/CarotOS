@@ -629,6 +629,10 @@ class M02YardimciTesti(unittest.TestCase):
         self.assertNotIn("--download-only", asil)
         indir, asil = yardimci.komutlar("upgrade", [])
         self.assertIn("--download-only", indir)
+        # yeni paket isteyen guncellemeler (cekirdek) tutulmaz; indirme ve kurma ayni kumeyi gorur
+        self.assertIn("--with-new-pkgs", indir)
+        self.assertIn("--with-new-pkgs", asil)
+        self.assertIn("--with-new-pkgs", gtk_siz_yukle(sahte_yol)["apt_komutu"]("upgrade"))
         self.assertIn("--force-confold", " ".join(asil))
         self.assertIsNone(yardimci.komutlar("remove", ["nmap"])[0])
         self.assertIsNone(yardimci.komutlar("update", [])[0])

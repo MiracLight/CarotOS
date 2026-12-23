@@ -539,7 +539,8 @@ def apt_komutu(eylem, *paketler, izinli=None):
     # yari yapilandirilmis birakmasin; yerel (CarotOS'un degistirdigi) dosya korunur.
     conf = ["-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"]
     if eylem == "upgrade":
-        return [pkexec, *ortam, apt_get, *kilit, *conf, "upgrade", "-y"]
+        # --with-new-pkgs: yeni paket isteyen guncellemeler (cekirdek gibi) de kurulur; hicbir paket kaldirilmaz
+        return [pkexec, *ortam, apt_get, *kilit, *conf, "upgrade", "--with-new-pkgs", "-y"]
     if eylem == "install":
         paketler += tuple(e for p in paketler for e in EK_PAKETLER.get(p, ()) if e not in paketler)
     return [pkexec, *ortam, apt_get, *kilit, *conf, eylem, "-y", "--", *paketler]
@@ -1335,7 +1336,7 @@ class MagazaPenceresi(Gtk.Window):
             return tema.bos_durum("pano", M("sonuc_yok"))
 
     def widget_kur(self):
-        """Guncelle dugmesi (apt-get upgrade) yeni paket kurmaz: eski kurulumlar widget'lari buradan ekler."""
+        """Guncelleme widget paketini kendiliginden kurmaz (Suggests): eski kurulumlar buradan ekler."""
         if self.mesgul:
             self._mesgul_uyar()
             return
@@ -1973,7 +1974,7 @@ class MagazaPenceresi(Gtk.Window):
 
     def _pkexec_yok(self, islem, paket):
         komut = {"update": "sudo apt-get update",
-                 "upgrade": "sudo apt-get upgrade -y"}.get(
+                 "upgrade": "sudo apt-get upgrade --with-new-pkgs -y"}.get(
             islem, "sudo apt-get %s -y -- %s" % (islem, paket))
         d = Gtk.MessageDialog(transient_for=self, modal=True,
                               message_type=Gtk.MessageType.WARNING,

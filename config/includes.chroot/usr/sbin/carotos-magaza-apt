@@ -80,8 +80,9 @@ def komutlar(eylem, paketler, apt_get=APT_GET):
     if eylem == "update":
         return None, [apt_get, *KILIT, "update"]
     if eylem == "upgrade":
-        return ([apt_get, *KILIT, "upgrade", "-y", "--download-only"],
-                [apt_get, *KILIT, *CONF, "upgrade", "-y"])
+        # --with-new-pkgs: yeni paket isteyen guncellemeler (cekirdek gibi) de kurulur; hicbir paket kaldirilmaz
+        return ([apt_get, *KILIT, "upgrade", "--with-new-pkgs", "-y", "--download-only"],
+                [apt_get, *KILIT, *CONF, "upgrade", "--with-new-pkgs", "-y"])
     asil = [apt_get, *KILIT, *CONF, eylem, "-y", "--", *paketler]
     if eylem == "install":
         return [apt_get, *KILIT, "install", "-y", "--download-only", "--", *paketler], asil
