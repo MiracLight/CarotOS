@@ -361,6 +361,10 @@ def analiz():
     print("H2: kod hatalarinda D1 %d/%d, D3 %d/%d" % (sum(bulundu["d1"][k] for k in kod), len(kod), sum(bulundu["d3"][k] for k in kod), len(kod)))
     print("    plan sonrasi ek cozumleme, yalniz mutantlar: D1 %d/%d, D3 %d/%d" % (sum(bulundu["d1"][k] for k in mut), len(mut), sum(bulundu["d3"][k] for k in mut), len(mut)))
 
+    y1 = sum(bulundu["d1"][k] and not bulundu["d3"][k] for k in kod)
+    y3 = sum(bulundu["d3"][k] and not bulundu["d1"][k] for k in kod)
+    print("    kod hatalarinda McNemar D1-D3: yalniz D1 %d, yalniz D3 %d, p=%.4f" % (y1, y3, mcnemar(y1, y3)))
+
     yanlis = {}
     for r in _oku("temiz.csv"):
         t = yanlis.setdefault(r["yontem"], [0, 0])
