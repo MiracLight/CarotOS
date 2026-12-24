@@ -128,7 +128,8 @@ def sistem_komutlari(tur, hedef):
         yetki = cikti.split(" ", 1)[1].lstrip("= ") if " " in cikti else "cap_net_admin,cap_net_raw+eip"
         return [["setcap", "-r", y]], [["setcap", yetki, y]]
     if tur == "fail2ban_durur":
-        return [["fail2ban-client", "stop"]], [["sh", "-c", "systemctl restart fail2ban || fail2ban-client -x start"]]
+        return [["fail2ban-client", "stop"]], [["sh", "-c", "systemctl restart fail2ban || fail2ban-client -x start; "
+                                                  "for i in 1 2 3 4 5 6 7 8 9 10 11 12; do fail2ban-client ping && exit 0; sleep 1; done; exit 1"]]
     raise ValueError("bilinmeyen sistem hatasi: " + tur)
 
 

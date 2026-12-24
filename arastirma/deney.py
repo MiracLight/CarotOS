@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """Deneyi yoneten arac. Yalniz CANLI oturumda calisir (sistemi degistirir, her seyi geri alir).
 
+  python3 deney.py ogretmen         ogretmen 10 hata ekler (hazirla'dan once; sonraysa hazirla yeniden)
   python3 deney.py hazirla          hata listesini kur, karisik kimlik ver (H01, H02, ...)
   python3 deney.py dene H07         ELLE deneme: hata uygulanir, gorev ekrani gosterilir
   python3 deney.py otomatik         butun hatalarda D1, D2, D3 (yarida kalirsa kaldigi yerden)
@@ -17,6 +18,7 @@ import csv
 import json
 import math
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -44,11 +46,25 @@ def canli_mi():
 
 
 def geri_al():
-    if GERI.exists():
-        for komut in json.loads(GERI.read_text()):
-            subprocess.run(["sudo", *komut], capture_output=True, timeout=120)
-        GERI.unlink()
-        print("Sistem eski haline getirildi.")
+    """Gunlukteki geri alma komutlarini calistirir. Biri basarisizsa gunluk SILINMEZ ve kosu durur."""
+    if not GERI.exists():
+        return
+    hatali = []
+    for komut in json.loads(GERI.read_text()):
+        s = subprocess.run(["sudo", *komut], capture_output=True, text=True, errors="replace", timeout=120)
+        if s.returncode:
+            hatali.append("%s -> %s" % (" ".join(komut), s.stderr.strip()[-200:]))
+    if hatali:
+        sys.exit("SISTEM GERI ALINAMADI, deneme durduruldu:\n  " + "\n  ".join(hatali)
+                 + "\nMakineyi kapatip acin (canli oturum sifirlanir), sonra devam edin.")
+    GERI.unlink()
+    print("Sistem eski haline getirildi.")
+
+
+def duvari_sifirla():
+    """ufw artiklari (9001/udp, 9010, allow ...) sonraki denemeleri etkilemesin."""
+    if shutil.which("ufw", path=H.ROOT_PATH):
+        subprocess.run(["sudo", "ufw", "--force", "reset"], capture_output=True, timeout=120)
 
 
 class Hata:
@@ -78,6 +94,7 @@ class Hata:
 
     def __exit__(self, *_):
         geri_al()
+        duvari_sifirla()
 
 
 def hata_listesi():
@@ -86,25 +103,49 @@ def hata_listesi():
     return json.loads(LISTE_DOSYASI.read_text(encoding="utf-8"))
 
 
-def hazirla():
-    import random
-    liste = H.sabit_hatalar() + H.mutantlar(TABAN)
-    ogretmen = BURASI / "ogretmen_hatalari.json"
-    if ogretmen.exists():
-        for h in json.loads(ogretmen.read_text(encoding="utf-8")):
-            h.setdefault("aciklama", "ogretmen hatasi")
-            h["tur"] = "ogretmen"
-            liste.append(h)
+def _ogretmen_hatalari():
+    dosya = BURASI / "ogretmen_hatalari.json"
+    liste = json.loads(dosya.read_text(encoding="utf-8")) if dosya.exists() else []
+    for h in liste:
+        h.setdefault("aciklama", "ogretmen hatasi")
+        h["tur"] = "ogretmen"
+    return liste
+
+
+def _agaci_sina(liste):
     for h in liste:                       # agac degisikligi gercekten uygulanabiliyor mu
         if "agac" in h:
             shutil.rmtree(CALISMA, ignore_errors=True)
             shutil.copytree(TABAN, CALISMA, symlinks=True)
             H.agaca_uygula(CALISMA, h)
-    random.Random(H.TOHUM).shuffle(liste)
-    sozluk = {"H%02d" % (i + 1): h for i, h in enumerate(liste)}
+
+
+def hazirla():
+    """Listeyi bir kez kurar. Yeniden calistirilirsa yalniz YENI ogretmen hatalarini sona ekler."""
     SONUC.mkdir(parents=True, exist_ok=True)
+    if LISTE_DOSYASI.exists():
+        sozluk = hata_listesi()
+        var = {(h.get("aciklama"), str(h.get("agac")), str(h.get("sistem"))) for h in sozluk.values()}
+        yeni = [h for h in _ogretmen_hatalari()
+                if (h.get("aciklama"), str(h.get("agac")), str(h.get("sistem"))) not in var]
+        _agaci_sina(yeni)
+        for h in yeni:
+            sozluk["H%02d" % (len(sozluk) + 1)] = h
+        LISTE_DOSYASI.write_text(json.dumps(sozluk, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("Liste zaten kurulu (%d kayit). Eklenen yeni ogretmen hatasi: %d" % (len(sozluk), len(yeni)))
+        return
+    liste = H.sabit_hatalar() + H.mutantlar(TABAN) + _ogretmen_hatalari()
+    _agaci_sina(liste)
+    tohum = random.SystemRandom().randrange(10 ** 9)     # sirayi kimse onceden bilemez; kayda gecer
+    rng = random.Random(tohum)
+    for h in liste:                       # birden cok gorevi etkileyen hata TEK gorevde olculur
+        h["etkiledigi"], h["gorevler"] = h["gorevler"], [rng.choice(h["gorevler"])]
+    liste += [{"tur": "saglam", "gorevler": [g], "etkiledigi": [g], "aciklama": "hatasiz gorev"} for g in H.GOREVLER]
+    rng.shuffle(liste)
+    sozluk = {"H%02d" % (i + 1): h for i, h in enumerate(liste)}
+    (SONUC / "karistirma_tohumu.txt").write_text(str(tohum))
     LISTE_DOSYASI.write_text(json.dumps(sozluk, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("%d hata hazir (H01-H%02d). Ogretmen hatasi: %d" % (len(liste), len(liste), sum(h["tur"] == "ogretmen" for h in liste)))
+    print("%d kayit hazir (H01-H%02d)." % (len(liste), len(liste)))
     print("Elle deneme: python3 deney.py dene H01")
 
 
@@ -128,12 +169,10 @@ def _oku(dosya):
 
 def dene(kimlik):
     h = hata_listesi()[kimlik]
-    gorevler = h["gorevler"] if len(h["gorevler"]) == 1 else [None]
+    if any(r["kimlik"] == kimlik for r in _oku("elle.csv")):
+        sys.exit(kimlik + " zaten denendi; ilk karar degistirilmez.")
+    gorev = h["gorevler"][0]
     with Hata(h) as kok:
-        gorev = gorevler[0]
-        if gorev is None:
-            print("Bu hata birden cok gorevi etkiliyor:", ", ".join(h["gorevler"]))
-            gorev = input("Hangisini deneyeceksin? ").strip() or h["gorevler"][0]
         kod = ("import sys; sys.path.insert(0, %r); import yontemler as y\n"
                "c = y.istemci(%r)\n"
                "def ekran():\n"
@@ -156,9 +195,6 @@ def dene(kimlik):
         ortam = dict(os.environ, KOK=str(kok), PYTHONDONTWRITEBYTECODE="1")
         subprocess.run([sys.executable, "-c", kod], env=ortam)
         sure = int(time.time() - t)
-        if gorev == "ufw-01":
-            for geri in (["sudo", "ufw", "delete", "deny", "9001"], ["sudo", "ufw", "--force", "disable"]):
-                subprocess.run(geri, capture_output=True)
     bozuk = ""
     while bozuk not in ("e", "h"):
         bozuk = input("Bu gorev BOZUK mu? (e/h) ").strip().lower()
@@ -168,49 +204,70 @@ def dene(kimlik):
     print("Kaydedildi (%d sn). Sistem eski halinde." % sure)
 
 
-def _yontem(kok, yontem, gorev=None, sure=900):
+SINIR = {"d1": 1800, "d2": 900, "d3": 900}
+
+
+def _yontem(kok, yontem, gorev=None):
+    """durum: gecti | yakaladi | sure_doldu | coktu (son ikisi ayri sayilabilsin diye ayri yazilir)."""
     ortam = dict(os.environ, KOK=str(kok), TESTLER=str(kok / "tests_eski"), PYTHONDONTWRITEBYTECODE="1")
     komut = [sys.executable, str(kok / "arastirma" / "yontemler.py"), yontem] + ([gorev] if gorev else [])
     t = time.time()
     try:
-        r = subprocess.run(komut, capture_output=True, text=True, errors="replace", timeout=sure, env=ortam, cwd=str(kok))
-        for satir in reversed(r.stdout.splitlines()):
-            if satir.startswith("{"):
-                return json.loads(satir)
-        return {"gecti": False, "sure": time.time() - t, "ayrinti": "cikti yok: " + r.stderr[-300:]}
+        r = subprocess.run(komut, capture_output=True, text=True, errors="replace",
+                           timeout=SINIR[yontem], env=ortam, cwd=str(kok))
     except subprocess.TimeoutExpired:
-        return {"gecti": False, "sure": sure, "ayrinti": "sure doldu"}
+        return {"durum": "sure_doldu", "gecti": False, "sure": SINIR[yontem], "ayrinti": "sure doldu"}
+    for satir in reversed(r.stdout.splitlines()):
+        if satir.startswith("{"):
+            s = json.loads(satir)
+            s["durum"] = "gecti" if s["gecti"] else "yakaladi"
+            return s
+    return {"durum": "coktu", "gecti": False, "sure": time.time() - t, "ayrinti": "cikti yok: " + r.stderr[-300:]}
 
 
-def _olc(dosya, kimlik, kok, gorevler, yontemler=("d1", "d2", "d3")):
+def _olc(dosya, kimlik, kok, gorevler, yontemler=("d1", "d2", "d3"), goster=True):
     for y in yontemler:
         for g in ([None] if y == "d1" else gorevler):
             s = _yontem(kok, y, g)
             _yaz(dosya, {"kimlik": kimlik, "yontem": y, "gorev": g or "", "gecti": int(bool(s["gecti"])),
-                         "sure": round(float(s["sure"]), 1), "ayrinti": str(s.get("ayrinti", ""))[:200]})
-            print("  %s %s %s: %s" % (kimlik, y, g or "", "gecti" if s["gecti"] else "YAKALADI"), flush=True)
+                         "durum": s["durum"], "sure": round(float(s["sure"]), 1),
+                         "ayrinti": str(s.get("ayrinti", ""))[:200]})
+            if goster:
+                print("  %s %s %s: %s" % (kimlik, y, g or "", s["durum"]), flush=True)
 
 
-def otomatik():
+def otomatik(yine_de=False):
     liste, bitti = hata_listesi(), {r["kimlik"] for r in _oku("otomatik_bitti.csv")}
-    for i, (kimlik, h) in enumerate(sorted(liste.items()), 1):
-        if kimlik in bitti:
-            continue
-        print("[%d/%d] %s" % (i, len(liste), kimlik), flush=True)
+    denenen = {r["kimlik"] for r in _oku("elle.csv")}
+    eksik = [k for k in liste if k not in denenen]
+    if eksik and not yine_de:
+        sys.exit("Once elle denemeler bitmeli (%d kaldi: %s ...). Sure yetmiyorsa: otomatik --yine-de"
+                 % (len(eksik), ", ".join(sorted(eksik)[:5])))
+    kalan = [k for k in sorted(liste) if k not in bitti and liste[k]["tur"] != "saglam"]
+    for i, kimlik in enumerate(kalan, 1):
+        print("[%d/%d] %s calisiyor (sonuclar ekrana yazilmaz)" % (i, len(kalan), kimlik), flush=True)
         try:
-            with Hata(h) as kok:
-                _olc("otomatik.csv", kimlik, kok, h["gorevler"])
+            with Hata(liste[kimlik]) as kok:
+                _olc("otomatik.csv", kimlik, kok, liste[kimlik]["gorevler"], goster=False)
             _yaz("otomatik_bitti.csv", {"kimlik": kimlik, "durum": "tamam"})
         except (OSError, ValueError, subprocess.SubprocessError) as hata:
             _yaz("otomatik_bitti.csv", {"kimlik": kimlik, "durum": "uygulanamadi: %s" % hata})
             print("  uygulanamadi:", hata)
+    print("Son kontrol: hatasiz gorevler bir kez daha (sistem temiz kaldi mi)")
+    temiz_agac()
+    _olc("temiz.csv", "temiz-son", CALISMA, H.GOREVLER, ("d2", "d3"))
     print("Otomatik kosu bitti:", SONUC)
 
 
-def temiz(tekrar=11):
+def temiz_agac():
     geri_al()
+    duvari_sifirla()
     shutil.rmtree(CALISMA, ignore_errors=True)
     shutil.copytree(TABAN, CALISMA, symlinks=True)
+
+
+def temiz(tekrar=11):
+    temiz_agac()
     _olc("temiz.csv", "temiz", CALISMA, H.GOREVLER, ("d1", "d2"))
     for i in range(tekrar):
         print("tekrar %d/%d" % (i + 1, tekrar))
@@ -242,25 +299,48 @@ def holm(p):
     return sonuc
 
 
+YONTEMLER = ("d1", "d2", "d3")
+
+
+def _tablo(liste, kimlikler, bulundu):
+    """Tur bazinda yakalama orani (Wilson %95) + turlerin esit agirlikli ortalamasi."""
+    turler = sorted({liste[k]["tur"] for k in kimlikler})
+    print("%-12s %4s %s" % ("tur", "n", "  ".join("%-22s" % y for y in YONTEMLER)))
+    oranlar = {y: [] for y in YONTEMLER}
+    for tur in turler + ["HEPSI"]:
+        ks = [k for k in kimlikler if tur in ("HEPSI", liste[k]["tur"])]
+        hucre = []
+        for y in YONTEMLER:
+            x = sum(bulundu[y][k] for k in ks)
+            a, u = wilson(x, len(ks))
+            oran = x / len(ks) if ks else 0
+            if tur != "HEPSI":
+                oranlar[y].append(oran)
+            hucre.append("%3d/%-3d %%%3.0f [%2.0f-%3.0f]" % (x, len(ks), 100 * oran, 100 * a, 100 * u))
+        print("%-12s %4d %s" % (tur, len(ks), "  ".join("%-22s" % h for h in hucre)))
+    if turler:
+        print("Tur ortalamasi (esit agirlik):", {y: "%%%.0f" % (100 * sum(v) / len(v)) for y, v in oranlar.items()})
+
+
 def analiz():
     liste = hata_listesi()
     elle = {r["kimlik"]: r for r in _oku("elle.csv")}
-    yakalama = {}
-    for r in _oku("otomatik.csv"):
-        yakalama.setdefault((r["kimlik"], r["yontem"]), []).append(r["gecti"] == "0")
-    gecerli = [k for k in liste if elle.get(k, {}).get("bozuk") == "e" and (k, "d3") in yakalama]
-    print("Hata: %d, elle denenen: %d, gercek bozukluk (gecerli): %d" % (len(liste), len(elle), len(gecerli)))
-    bulundu = {y: {k: any(yakalama.get((k, y), [])) for k in gecerli} for y in ("d1", "d2", "d3")}
-    turler = sorted({liste[k]["tur"] for k in gecerli})
-    print("\n%-12s %4s %s" % ("tur", "n", "  ".join("%-22s" % y for y in ("d1", "d2", "d3"))))
-    for tur in turler + ["HEPSI"]:
-        ks = [k for k in gecerli if tur in ("HEPSI", liste[k]["tur"])]
-        hucre = []
-        for y in ("d1", "d2", "d3"):
-            x = sum(bulundu[y][k] for k in ks)
-            a, u = wilson(x, len(ks))
-            hucre.append("%3d/%-3d %%%3.0f [%2.0f-%3.0f]" % (x, len(ks), 100 * x / len(ks) if ks else 0, 100 * a, 100 * u))
-        print("%-12s %4d %s" % (tur, len(ks), "  ".join("%-22s" % h for h in hucre)))
+    satirlar = _oku("otomatik.csv")
+    yakalama, kesin = {}, {}
+    for r in satirlar:
+        anahtar = (r["kimlik"], r["yontem"])
+        yakalama[anahtar] = yakalama.get(anahtar, False) or r["gecti"] == "0"
+        kesin[anahtar] = kesin.get(anahtar, False) or r.get("durum") == "yakaladi"
+    bozuk = [k for k in liste if liste[k]["tur"] != "saglam" and elle.get(k, {}).get("bozuk") == "e" and (k, "d3") in yakalama]
+    gecerli = [k for k in bozuk if liste[k]["tur"] != "ogretmen"]
+    bulundu = {y: {k: yakalama.get((k, y), False) for k in bozuk} for y in YONTEMLER}
+    print("Kayit: %d, elle denenen: %d, gecerli hata: %d (ogretmenin: %d ayri)" % (len(liste), len(elle), len(gecerli), len(bozuk) - len(gecerli)))
+    print("\n== Ana sonuc (ogretmen hatalari haric)")
+    _tablo(liste, gecerli, bulundu)
+    ogr = [k for k in bozuk if liste[k]["tur"] == "ogretmen"]
+    if ogr:
+        print("\n== Ogretmenin hatalari (ayri; kucuk ornek, yalniz yonu gosterir)")
+        _tablo(liste, ogr, bulundu)
     p = {}
     for a, b in (("d1", "d2"), ("d1", "d3"), ("d2", "d3")):
         yalniz_a = sum(bulundu[a][k] and not bulundu[b][k] for k in gecerli)
@@ -271,26 +351,84 @@ def analiz():
     for y1, y2 in (("d1", "d3"), ("d2", "d3"), ("d1", "d2")):
         x = sum(bulundu[y1][k] or bulundu[y2][k] for k in gecerli)
         print("%s+%s birlikte: %d/%d" % (y1, y2, x, len(gecerli)))
-    yanlis = {}
-    for r in _oku("temiz.csv"):
-        t = yanlis.setdefault(r["yontem"], [0, 0])
-        t[1] += 1
-        t[0] += r["gecti"] == "0"
-    esdeger = [k for k in liste if elle.get(k, {}).get("bozuk") == "h" and (k, "d3") in yakalama]
-    print("\nTemiz gorevlerde yanlis alarm:", {y: "%d/%d" % tuple(v) for y, v in yanlis.items()})
-    print("Elle 'saglam' denilen hatalarda alarm:", {y: "%d/%d" % (sum(any(yakalama.get((k, y), [])) for k in esdeger), len(esdeger)) for y in ("d1", "d2", "d3")})
+
     ortam = [k for k in gecerli if liste[k]["tur"] in ("dosya_arac", "yonerge", "servis")]
     d3 = [k for k in ortam if bulundu["d3"][k]]
     if d3:
         print("\nH1: D3'un yakaladigi ortam hatalarinda D2: %d/%d (%%%.0f; esik %%60)" % (sum(bulundu["d2"][k] for k in d3), len(d3), 100 * sum(bulundu["d2"][k] for k in d3) / len(d3)))
     kod = [k for k in gecerli if liste[k]["tur"] in ("mantik", "kod_mutant")]
+    mut = [k for k in gecerli if liste[k]["tur"] == "kod_mutant"]
     print("H2: kod hatalarinda D1 %d/%d, D3 %d/%d" % (sum(bulundu["d1"][k] for k in kod), len(kod), sum(bulundu["d3"][k] for k in kod), len(kod)))
+    print("    plan sonrasi ek cozumleme, yalniz mutantlar: D1 %d/%d, D3 %d/%d" % (sum(bulundu["d1"][k] for k in mut), len(mut), sum(bulundu["d3"][k] for k in mut), len(mut)))
+
+    yanlis = {}
+    for r in _oku("temiz.csv"):
+        t = yanlis.setdefault(r["yontem"], [0, 0])
+        t[1] += 1
+        t[0] += r["gecti"] == "0"
+    print("\nH3, temiz gorevlerde yanlis alarm:", {y: "%d/%d (ust sinir %%%.0f)" % (v[0], v[1], 100 * wilson(*v)[1]) for y, v in yanlis.items()})
+    saglam = [k for k in liste if liste[k]["tur"] == "saglam" and k in elle]
+    print("Elle deneme denetimi: hatasiz gorevlerden %d/%d'ine 'bozuk' denmis" % (sum(elle[k]["bozuk"] == "e" for k in saglam), len(saglam)))
+    esdeger = [k for k in liste if liste[k]["tur"] != "saglam" and elle.get(k, {}).get("bozuk") == "h" and (k, "d3") in yakalama]
+    print("Elle 'saglam' denilen hatalarda alarm:", {y: "%d/%d" % (sum(yakalama.get((k, y), False) for k in esdeger), len(esdeger)) for y in YONTEMLER})
+    ariza = [r for r in satirlar if r.get("durum") in ("sure_doldu", "coktu")]
+    if ariza:
+        print("\nSure dolan/coken kosu: %d (yukarida yakalama sayildi). Sayilmazsa:" % len(ariza),
+              {y: "%d/%d" % (sum(kesin.get((k, y), False) for k in gecerli), len(gecerli)) for y in YONTEMLER})
+
+
+def ogretmen():
+    """Ogretmen, yontemleri gormeden hata ekler (hazirla'dan ONCE). Ogrenci bu sirada ekrana bakmaz."""
+    dosya = BURASI / "ogretmen_hatalari.json"
+    liste = json.loads(dosya.read_text(encoding="utf-8")) if dosya.exists() else []
+    print("Kayitli hata: %d. Gorevler: %s" % (len(liste), ", ".join(H.GOREVLER)))
+    while True:
+        gorev = input("\nGorev (bitirmek icin bos birak): ").strip()
+        if not gorev:
+            break
+        if gorev not in H.GOREVLER:
+            print("Listeden yaz.")
+            continue
+        g = json.loads(H.gorev_dosyasi(TABAN, gorev).read_text(encoding="utf-8"))
+        print("Senaryo:", g["senaryo"]["tr"])
+        ipucu = (g.get("zorluklar", {}).get("orta", {}).get("ipucu") or g["ipucu"])["tr"]
+        print("Ipucu  :", ipucu)
+        tur = input("Neyi bozacaksin? 1=ipucu 2=senaryo 3=sistem komutu : ").strip()
+        try:
+            if tur in ("1", "2"):
+                alan = "ipucu" if tur == "1" else "senaryo"
+                eski = input("Degisecek parca (aynen kopyala): ")
+                yeni = input("Yerine ne yazilsin: ")
+                h = {"gorevler": [gorev], "agac": [alan, gorev, eski, yeni]}
+                shutil.rmtree(CALISMA, ignore_errors=True)
+                shutil.copytree(TABAN, CALISMA, symlinks=True)
+                H.agaca_uygula(CALISMA, h)                       # parca metinde yoksa burada durur
+            elif tur == "3":
+                uygula = input("Bozan komut (sudo yazmadan), orn: mv /usr/share/nmap/nmap-services /tmp/x : ").split()
+                geri = input("Geri alan komut: ").split()
+                if not uygula or not geri:
+                    raise ValueError("iki komut da gerekli")
+                h = {"gorevler": [gorev], "sistem": ["ozel", [uygula], [geri]]}
+            else:
+                continue
+        except (ValueError, KeyError) as e:
+            print("Eklenemedi:", e)
+            continue
+        h["aciklama"] = "ogretmen: " + input("Kisa aciklama (ogrenci gormeyecek): ")
+        liste.append(h)
+        dosya.write_text(json.dumps(liste, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("Eklendi. Toplam %d." % len(liste))
 
 
 def main(argv):
     komut = argv[0] if argv else ""
     if komut == "analiz":
         analiz()
+        return 0
+    if komut == "ogretmen":
+        ogretmen()
+        if LISTE_DOSYASI.exists():
+            print("Simdi 'hazirla' calistirin: yalniz yeni hatalar listenin sonuna eklenir.")
         return 0
     if komut in ("dene", "otomatik", "temiz", "hazirla") and not (canli_mi() or os.environ.get("CANLI_DEGIL") == "evet"):
         print("Bu komut yalniz canli (USB/ISO) oturumda calisir.")
@@ -300,7 +438,7 @@ def main(argv):
     elif komut == "dene" and len(argv) == 2:
         dene(argv[1])
     elif komut == "otomatik":
-        otomatik()
+        otomatik(yine_de="--yine-de" in argv)
     elif komut == "temiz":
         temiz()
     elif komut == "geri-al":
