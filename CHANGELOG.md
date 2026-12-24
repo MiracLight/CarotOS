@@ -51,6 +51,8 @@ sayılmamıştır.
   isteyen güncellemeleri de kurar (çekirdek güvenlik güncellemeleri artık tutulmaz). 1.4 ISO'suna derleme sırasında
   alınmış bir kurtarma noktası girmişti; geri yüklemek kullanıcı hesabını siliyordu. Kurtarma artık böyle bir noktayı
   geri yüklemez, derlemede nokta alınmaz. Yeni imajda uygulamalar paket olarak kurulu gelir ve apt ile güncellenir.
+- **Sıradaki güncelleme:** Poligon tshark ipucu cevabı okunur gösterir (`| xxd -r -p`); eskiden ekrana yalnız onaltılık kod
+  geliyordu.
 - **Açılış:** Plymouth teması, GRUB 5/30 sn + os-prober, sessiz açılış,
   `i915.fastboot=1`.
 - **Güvenlik denetimi:** 12 uygulama ve sistem betikleri tek tek gözden

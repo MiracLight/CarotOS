@@ -71,6 +71,19 @@ def komutlar(ipucu):
     return sonuc
 
 
+def _boru_parcalari(komut):
+    """'a x | b y' -> [['a','x'], ['b','y']]; tirnak icindeki '|' bolunmez."""
+    soz = shlex.shlex(komut, posix=True, punctuation_chars=True)
+    soz.whitespace_split = True
+    parcalar = [[]]
+    for s in soz:
+        if s == "|":
+            parcalar.append([])
+        else:
+            parcalar[-1].append(s)
+    return [p for p in parcalar if p]
+
+
 # ---------------------------------------------------------------- D2
 def d2_statik(gorev):
     c = istemci(gorev)
@@ -79,15 +92,16 @@ def d2_statik(gorev):
         if not liste:
             sorunlar.append("ipucunda komut yok")
         for komut in liste:
-            parcalar, yol = shlex.split(komut), OGRENCI_PATH
-            if parcalar[0] == "sudo":
-                parcalar, yol = parcalar[1:], ROOT_PATH
-            if not shutil.which(parcalar[0], path=yol):
-                sorunlar.append("komut bulunamadi: " + parcalar[0])
-            for arg in parcalar[1:]:
-                deger = arg.split("=", 1)[-1]
-                if deger.startswith("/") and not os.access(deger, os.R_OK):
-                    sorunlar.append("dosya yok ya da okunamiyor: " + deger)
+            for parcalar in _boru_parcalari(komut):
+                yol = OGRENCI_PATH
+                if parcalar[0] == "sudo":
+                    parcalar, yol = parcalar[1:], ROOT_PATH
+                if not shutil.which(parcalar[0], path=yol):
+                    sorunlar.append("komut bulunamadi: " + parcalar[0])
+                for arg in parcalar[1:]:
+                    deger = arg.split("=", 1)[-1]
+                    if deger.startswith("/") and not os.access(deger, os.R_OK):
+                        sorunlar.append("dosya yok ya da okunamiyor: " + deger)
         port = c.gercek_port or c.gorev["hedef"].get("port")
         if port and not re.search(r"(?<!\d)%d(?!\d)" % port, " ".join(liste)):
             sorunlar.append("ipucunda gorevin portu (%d) yok" % port)

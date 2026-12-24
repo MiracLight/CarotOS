@@ -168,6 +168,16 @@ class IpucuKomutlariTesti(unittest.TestCase):
             self.assertIn(self.PAKET[komut], onerilen, komut)
 
 
+class TsharkTesti(unittest.TestCase):
+    def test_ipucu_cevabi_okunur_gosterir(self):
+        """-T fields -e tcp.payload onaltilik yazar: ipucu cozmeden 'flag=' satiri gorunmuyordu."""
+        g = json.loads(oku(os.path.join("config/includes.chroot/opt/carotos/poligon", "gorevler", "tshark-01.json")))
+        ipuclari = [g["ipucu"]] + [z["ipucu"] for z in g["zorluklar"].values()]
+        for ip in ipuclari:
+            for dil in ("tr", "en"):
+                self.assertIn("-e tcp.payload | xxd -r -p", ip[dil])
+
+
 class UfwTesti(unittest.TestCase):
     def setUp(self):
         self.ist = istemci("ufw-01")

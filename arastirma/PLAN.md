@@ -25,6 +25,11 @@ Görevler: nmap-01, tshark-01, hydra-01, john-01, sqlmap-01, ufw-01, fail2ban-01
 Ortam: yayımlanan CarotOS 1.4 ISO'sunun (SHA-256 `4252c369cda100531a8b4c0e229e95d41521e7f281ceb227074b99df87dfa640`)
 canlı oturumu. Her hata temiz kopyada denenir ve sonra geri alınır.
 
+## Temiz taban (hatalardan önce ölçüldü, 24 Aralık 2026)
+Sınanan kod, bu planı içeren kayıttır (yayımlanan ISO'nun araçlarıyla, ISO'daki kod değil). Bu ölçümden önce
+tshark ipucu düzeltilmiştir (cevap onaltılık görünüyordu). Temiz tabanda D1 geçmiş, D2 7/7, D3 7/7 görevde
+geçmiştir (yayımlanan kalıptan alınan araçlarla, yalıtılmış bir ad alanında iki tur).
+
 ## Hata türleri (araştırmacı öğrencinin seçimi: dördü de)
 1. Dosya ve araç: eksik dosya, eksik araç, araç arama yolunda değil, yanlış dosya izni.
 2. Yönerge: ipucunda yanlış port, protokol ya da seçenek.
