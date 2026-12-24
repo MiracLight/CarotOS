@@ -3,7 +3,7 @@
 **25 Aralık Cuma:** öğretmeninden 10 hatayı iste (aşağıda 1–4. adımlar; 20 dakika). Sonrası hafta sonu.
 
 ## Hazırlık (bir kez)
-1. VirtualBox'ta yeni bir sanal makine aç: 2 GB bellek, CD sürücüsünde `carotos-1.4-amd64.iso`.
+1. VirtualBox'ta yeni bir sanal makine aç: **4 GB bellek, 4 işlemci**, CD sürücüsünde `carotos-1.4-amd64.iso`.
 2. **Ayarlar → Depolama → Sabit disk ekle → var olanı seç:** `deney_kiti.vdi`.
 3. Makineyi başlat, **Live system** ile aç. Terminal aç:
    `sudo mount -L DENEYKITI /mnt`
@@ -27,7 +27,8 @@
 ## Otomatik koşu (elle denemeler bittikten sonra)
 `bash /mnt/baslat.sh otomatik`
 Elle denemeler bitmeden başlamaz (süre gerçekten yetmezse `otomatik --yine-de`). Sonuçları ekrana yazmaz.
-Uzun sürer (hata başına birkaç dakika). Bilgisayarı kendi haline bırak; pencereler açılıp kapanabilir.
+**Gece boyunca sürer** (birim testleri hata başına 3–9 dakika; toplam 4–11 saat). Windows'ta uyku kipini kapat,
+bilgisayarı şarja tak ve kendi haline bırak; pencereler açılıp kapanır.
 Yarıda kalırsa aynı komutu yaz, kaldığı yerden devam eder.
 
 ## Sonuç
