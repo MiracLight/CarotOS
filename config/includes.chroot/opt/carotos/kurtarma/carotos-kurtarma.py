@@ -180,7 +180,7 @@ def yonet_cagir(argv, girdi=None, zaman=600):
     pkexec dogrudan kullanicinin iptal etmesinde/yetki alamamasinda hedef hic
     calismadan cikar (stdout bos kalir) -- bu, "__BOS_CIKTI__" ile yakalanir."""
     try:
-        p = subprocess.run(["pkexec", YONET] + list(argv), input=girdi,
+        p = subprocess.run(["/usr/bin/pkexec", YONET] + list(argv), input=girdi,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            text=True, errors="replace", timeout=zaman)
     except (OSError, subprocess.TimeoutExpired) as exc:

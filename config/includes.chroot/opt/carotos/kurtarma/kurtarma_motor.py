@@ -42,6 +42,8 @@ VARSAYILAN_AYAR = {
     "min_aralik_dk": 10,          # ayni tetikleyiciden iki nokta arasi en az sure
     "min_bos_mb": 512,            # bundan az bos alan varsa yeni nokta reddedilir
 }
+# Arayuzdeki kutularla ayni sinirlar. sakla=0 yazilabilseydi yeni acilan nokta dahil HEPSI silinirdi.
+AYAR_SINIRLARI = {"sakla": (1, 30), "min_aralik_dk": (1, 1440), "min_bos_mb": (64, 20480)}
 
 # Sabit kapsam: ad -> kaynak yol. ("etc", "root-ev") disk uzerindeki nokta
 # alt klasorunun adidir; hedef_sistem geri yuklemede dosyalarin YAZILACAGI yer.
@@ -105,19 +107,26 @@ def _atomik_json_yaz(yol, veri, izin=0o600):
     os.replace(gecici, yol)
 
 
+def _ayar_degeri(anahtar, deger):
+    """Turu yanlissa varsayilan; sayi ise izin verilen araliga kirpilir (bool sayi sayilmaz)."""
+    if type(deger) is not type(VARSAYILAN_AYAR[anahtar]):
+        return VARSAYILAN_AYAR[anahtar]
+    if anahtar in AYAR_SINIRLARI:
+        alt, ust = AYAR_SINIRLARI[anahtar]
+        return max(alt, min(ust, deger))
+    return deger
+
+
 def ayarlari_oku(yol=AYAR_DOSYASI):
     veri = _oku_json(yol)
-    sonuc = dict(VARSAYILAN_AYAR)
-    if isinstance(veri, dict):
-        for anahtar in VARSAYILAN_AYAR:
-            if anahtar in veri and isinstance(veri[anahtar], type(VARSAYILAN_AYAR[anahtar])):
-                sonuc[anahtar] = veri[anahtar]
-    return sonuc
+    if not isinstance(veri, dict):
+        veri = {}
+    return {k: _ayar_degeri(k, veri.get(k, v)) for k, v in VARSAYILAN_AYAR.items()}
 
 
 def ayarlari_yaz(ayar, yol=AYAR_DOSYASI):
     # 0644: hassas veri icermez (sayi/booleanlar), arayuz pkexec olmadan okuyabilsin
-    temiz = {k: ayar.get(k, v) for k, v in VARSAYILAN_AYAR.items()}
+    temiz = {k: _ayar_degeri(k, ayar.get(k, v)) for k, v in VARSAYILAN_AYAR.items()}
     _atomik_json_yaz(yol, temiz, izin=0o644)
     return temiz
 

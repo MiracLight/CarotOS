@@ -12,6 +12,7 @@ from __future__ import annotations
 import sys
 import json
 import os
+import subprocess
 import threading
 import traceback
 from pathlib import Path
@@ -1437,37 +1438,18 @@ class PoligonPenceresi(Gtk.Window):
             dugme.set_label("Panel")
 
     def _guvenlik_panelini_ac(self, _düğme):
-        """CarotOS Güvenlik Paneli'ni açar. Önce desktop dosyası id'siyle
-        (gtk-launch), o olmazsa .desktop içindeki Exec satırını okuyup
-        çalıştırır. Hiçbiri olmazsa öğrenciye kısa bir bilgi gösterir.
-        Panel ayrı bir süreç olarak açılır; Poligon'u bloke etmez."""
-        import shutil
-        import subprocess
-        if shutil.which("gtk-launch"):
+        """CarotOS Güvenlik Paneli'ni açar; kurulu değilse öğrenciye kısa bir
+        bilgi gösterir. Panel ayrı bir süreç olarak açılır, Poligon'u bloke
+        etmez. Program tam yoluyla çağrılır: gtk-launch, kullanıcının kendi
+        klasöründeki aynı adlı .desktop dosyasını tercih ederdi."""
+        panel = "/opt/carotos/security-panel/carotos-security-panel.py"
+        if os.path.isfile(panel):
             try:
-                subprocess.Popen(
-                    ["gtk-launch", "carotos-security-panel"],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                )
+                subprocess.Popen(["/usr/bin/python3", panel],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return
             except OSError:
                 pass
-        try:
-            with open("/usr/share/applications/carotos-security-panel.desktop",
-                      encoding="utf-8") as f:
-                for satir in f:
-                    if satir.startswith("Exec="):
-                        import shlex
-                        komut = satir[5:].strip()
-                        for alan in ("%u", "%U", "%f", "%F", "%i", "%c", "%k"):
-                            komut = komut.replace(alan, "")
-                        subprocess.Popen(
-                            shlex.split(komut),
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                        )
-                        return
-        except OSError:
-            pass
         m = METIN[self.dil]
         kutu = Gtk.MessageDialog(
             transient_for=self, modal=True,

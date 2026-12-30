@@ -515,7 +515,7 @@ class ArayuzVeriTesti(unittest.TestCase):
         finally:
             self.A.subprocess.run = eski
         self.assertEqual(kod, "__TAMAM__")
-        self.assertEqual(cagri["cmd"][0], "pkexec")
+        self.assertEqual(cagri["cmd"][0], "/usr/bin/pkexec")
         self.assertTrue(cagri["cmd"][1].endswith("carotpot-yonet"))
         self.assertEqual(cagri["cmd"][2:], ["ayar"])
         self.assertEqual(cagri["input"], '{"bekleme": 60}')

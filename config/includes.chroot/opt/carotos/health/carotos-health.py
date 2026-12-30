@@ -930,7 +930,7 @@ def deep_command(binary, args):
     env_yolu, arac_yolu = sistem_yolu("env"), sistem_yolu(binary)
     if env_yolu is None or arac_yolu is None:
         return None
-    return ["pkexec", env_yolu, "LC_ALL=C", arac_yolu] + list(args)
+    return ["/usr/bin/pkexec", env_yolu, "LC_ALL=C", arac_yolu] + list(args)
 
 
 # Sabit komutlar: kullanici metni argumana hic girmez. rkhunter'a
@@ -2249,7 +2249,7 @@ class HealthWindow(Gtk.Window):
         self.kabuk.bildir(UI["applying"][self.lang].format(action=action["label"][self.lang]))
 
         def worker():
-            code, out = run(["pkexec", "/bin/sh", "-c", action["cmd"]], timeout=900)
+            code, out = run(["/usr/bin/pkexec", "/bin/sh", "-c", action["cmd"]], timeout=900)
             GLib.idle_add(self.fix_done, code, out, meta)
         threading.Thread(target=worker, daemon=True).start()
 
@@ -2462,7 +2462,7 @@ class HealthWindow(Gtk.Window):
         def worker():
             if as_root:
                 script = os.path.abspath(__file__)
-                code, out = run(["pkexec", sys.executable, script, "--audit-json"],
+                code, out = run(["/usr/bin/pkexec", "/usr/bin/python3", script, "--audit-json"],
                                 timeout=180)
                 GLib.idle_add(self.scan_done, audit_json_coz(code, out), True, code)
             else:

@@ -102,7 +102,7 @@ class SecimTesti(unittest.TestCase):
         self.assertFalse(SD.hazirlik_gerekli_mi("xx", set(), []))                    # bilinmeyen
 
     def test_komut(self):
-        self.assertEqual(SD.hazirla_komutu("de"), ["pkexec", "/usr/sbin/carotos-dil-hazirla", "de"])
+        self.assertEqual(SD.hazirla_komutu("de"), ["/usr/bin/pkexec", "/usr/sbin/carotos-dil-hazirla", "de"])
         self.assertEqual(SD.locale_gen_satiri("ja"), "ja_JP.UTF-8 UTF-8")
         self.assertIsNone(SD.locale_gen_satiri("xx"))
 

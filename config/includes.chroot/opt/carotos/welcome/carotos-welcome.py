@@ -2755,7 +2755,7 @@ class WelcomeWindow(Gtk.Window):
 
     def mac_komutu(self, acik):
         """Yetkili betigin komutu (pkexec ile); testte yerine kopya konur."""
-        return ["pkexec", self.MAC_AYAR, "ac" if acik else "kapat"]
+        return ["/usr/bin/pkexec", self.MAC_AYAR, "ac" if acik else "kapat"]
 
     def mac_yetkili_calistir(self, komut):
         try:
@@ -2770,7 +2770,7 @@ class WelcomeWindow(Gtk.Window):
         """Sirayla calisacak komutlar: ac = paketleri kur (pkexec) + gorunumu uygula; kapat = geri al."""
         python = "/usr/bin/python3"
         if acik:
-            pkexec = yetkili.sistem_yolu("pkexec") or "pkexec"
+            pkexec = yetkili.sistem_yolu("pkexec") or "/usr/bin/pkexec"
             return [[pkexec, self.TEMA_KUR, "kur"], [python, "-I", self.MODERNLESTIR, "uygula"]]
         return [[python, "-I", self.MODERNLESTIR, "geri-al"]]
 
@@ -2815,7 +2815,7 @@ class WelcomeWindow(Gtk.Window):
 
     def ufw_komutu(self, acik):
         """Yetkili betigin komutu (pkexec ile); testte yerine kopya konur."""
-        return ["pkexec", self.UFW_AYAR, "ac" if acik else "kapat"]
+        return ["/usr/bin/pkexec", self.UFW_AYAR, "ac" if acik else "kapat"]
 
     def ufw_yetkili_calistir(self, komut):
         try:

@@ -106,7 +106,7 @@ def hazirlik_gerekli_mi(kod, kurulu=None, locales=None):
 
 def hazirla_komutu(kod):
     """Karsilama'nin calistiracagi komut (yetki pkexec ile istenir)."""
-    return ["pkexec", HAZIRLA_BETIGI, kod]
+    return ["/usr/bin/pkexec", HAZIRLA_BETIGI, kod]
 
 
 def locale_gen_satiri(kod):

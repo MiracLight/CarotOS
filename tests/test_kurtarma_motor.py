@@ -103,6 +103,31 @@ class KucukYardimcilar(GeciciDizin):
             json.dump({"sakla": "bes"}, fh)   # int beklenirken metin
         self.assertEqual(K.ayarlari_oku(yol)["sakla"], K.VARSAYILAN_AYAR["sakla"])
 
+    def test_ayarlar_sinirlara_kirpilir(self):
+        yol = os.path.join(self.kok, "ayarlar.json")
+        yeni = K.ayarlari_yaz({"sakla": 0, "min_aralik_dk": -5, "min_bos_mb": "x"}, yol)
+        self.assertEqual((yeni["sakla"], yeni["min_aralik_dk"]), (1, 1))
+        self.assertEqual(yeni["min_bos_mb"], K.VARSAYILAN_AYAR["min_bos_mb"])
+        with open(yol, "w") as fh:
+            json.dump({"sakla": -3, "min_bos_mb": 10 ** 9, "min_aralik_dk": True}, fh)
+        okunan = K.ayarlari_oku(yol)
+        self.assertEqual((okunan["sakla"], okunan["min_bos_mb"]), (1, 20480))
+        self.assertEqual(okunan["min_aralik_dk"], K.VARSAYILAN_AYAR["min_aralik_dk"])
+
+    def test_geri_yukleme_noktalar_disina_cikamaz(self):
+        """Rapor H-1: kimlik yol olarak verilse de noktalar klasoru disindan geri yuklenmez."""
+        noktalar, ev = os.path.join(self.kok, "noktalar"), os.path.join(self.kok, "ev")
+        os.makedirs(noktalar)
+        os.makedirs(os.path.join(ev, "etc"))
+        calisan = []
+        for kimlik in (ev, "../ev", "20261230-120000/../../ev", "20261230-120000\n", ""):
+            with open(os.path.join(ev, "meta.json"), "w") as fh:
+                json.dump({"id": kimlik}, fh)
+            with self.assertRaises(K.KurtarmaHatasi, msg=repr(kimlik)):
+                K.nokta_geri_yukle(lambda *a: calisan.append(a) or (0, ""), kimlik, kok=noktalar,
+                                   paketleri_de_kur=True)
+        self.assertEqual(calisan, [])
+
     def test_canli_sistem_tespiti(self):
         canli = os.path.join(self.kok, "cmdline-canli")
         with open(canli, "w") as fh:

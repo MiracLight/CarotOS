@@ -124,7 +124,7 @@ class H03YetkiliYolSistemDizinleri(Taban):
     def test_deep_komutu_yalniz_sistem_yollariyla_kurulur(self):
         self.kur(sistem_yolu=lambda ad: "/usr/bin/" + ad)
         self.assertEqual(H.deep_command("rkhunter", ["--check"]),
-                         ["pkexec", "/usr/bin/env", "LC_ALL=C", "/usr/bin/rkhunter", "--check"])
+                         ["/usr/bin/pkexec", "/usr/bin/env", "LC_ALL=C", "/usr/bin/rkhunter", "--check"])
 
     def test_arac_sistem_dizininde_yoksa_komut_kurulmaz(self):
         self.kur(sistem_yolu=lambda ad: None if ad == "rkhunter" else "/usr/bin/" + ad)

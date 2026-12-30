@@ -1722,7 +1722,7 @@ def _root_parolasi_dogrula(parola: str) -> bool:
     yetkili parolasını doğrulayan 'sudo' tercih edildi."""
     try:
         sonuc = subprocess.run(
-            ["sudo", "-S", "-k", "true"],
+            ["/usr/bin/sudo", "-S", "-k", "--", "/usr/bin/true"],
             input=parola + "\n",
             capture_output=True, text=True, timeout=10,
         )

@@ -146,7 +146,7 @@ class UfwSayfasiTesti(unittest.TestCase):
         k = oku(WELCOME_PY)
         self.assertIn('UFW_AYAR = "/usr/sbin/carotos-ufw-ayar"', k)
         self.assertIn('UFW_CONF = "/etc/ufw/ufw.conf"', k)
-        self.assertIn('return ["pkexec", self.UFW_AYAR, "ac" if acik else "kapat"]', k)
+        self.assertIn('return ["/usr/bin/pkexec", self.UFW_AYAR, "ac" if acik else "kapat"]', k)
 
 
 class UfwDurumOkumaTesti(unittest.TestCase):
@@ -356,7 +356,7 @@ class UfwAnahtariArayuzTesti(UygulamaDilTabani):
         p = self.pencere()
         p.ufw_anahtari.set_active(True)
         self.gez(1.2)
-        self.assertEqual(self.komutlar, [["pkexec", self.m.WelcomeWindow.UFW_AYAR, "ac"]])
+        self.assertEqual(self.komutlar, [["/usr/bin/pkexec", self.m.WelcomeWindow.UFW_AYAR, "ac"]])
         self.assertTrue(p.ufw_anahtari.get_state())
         self.assertTrue(p.ufw_anahtari.get_sensitive())
         p.ufw_anahtari.set_active(False)

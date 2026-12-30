@@ -178,7 +178,7 @@ class KarsilamaAnahtariTesti(UygulamaDilTabani):
         p = self.pencere()
         p.mac_anahtari.set_active(True)
         self.bekle()
-        self.assertEqual(self.komutlar, [["pkexec", self.m.WelcomeWindow.MAC_AYAR, "ac"]])
+        self.assertEqual(self.komutlar, [["/usr/bin/pkexec", self.m.WelcomeWindow.MAC_AYAR, "ac"]])
         self.assertTrue(p.mac_anahtari.get_active())
         self.assertTrue(p.mac_anahtari.get_state())
         self.assertTrue(p.mac_anahtari.get_sensitive())

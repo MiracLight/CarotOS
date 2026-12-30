@@ -805,7 +805,7 @@ class P05GorevKimligi(BireyselTabani):
         subprocess.run = lambda argv, **k: gorulen.append(argv) or Sonuc()
         self.addCleanup(setattr, subprocess, "run", eski)
         ogrenci_istemci.sudo_ile_calistir(["ufw", "status"], "p")
-        self.assertEqual(gorulen, [["sudo", "-S", "-k", "--", "ufw", "status"]])
+        self.assertEqual(gorulen, [["/usr/bin/sudo", "-S", "-k", "--", "ufw", "status"]])
 
 
 class P07SunucuParametreleri(BireyselTabani):

@@ -242,7 +242,7 @@ class RkhunterTesti(unittest.TestCase):
         from unittest import mock
         with mock.patch.object(H, "sistem_yolu", lambda ad: "/usr/bin/" + ad):
             komut = H.deep_command("rkhunter", ["--check"])
-        self.assertEqual(komut[0], "pkexec")
+        self.assertEqual(komut[0], "/usr/bin/pkexec")
         self.assertIn("LC_ALL=C", komut)
         self.assertEqual(komut[-1], "--check")
 

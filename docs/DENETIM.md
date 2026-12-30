@@ -269,3 +269,24 @@ Bütün ekiplerin değişiklikleri yöneten oturumda okundu, testleri çalışt�
 - S-06: os-prober açık kalır, `update-grub` başına bir kez çalışır.
 
 Açık kalanlar: P-10 (Poligon TLS, 1.5), yukarıdaki kısmi/bırakılan düşükler, panel kapanınca root araçlarını sonlandıran yetkili sarmalayıcı (öneri). Bütün düzeltmeler VM'de derleme ve canlı/kurulu sistemde doğrulama bekliyor.
+
+## 30 Aralık 2026 dış inceleme (9 madde)
+
+Bir ekip arkadaşının kod incelemesi. Her madde kodda, H-1 ayrıca çalıştırılarak denetlendi. Buradaki numaralar o rapora
+aittir, yukarıdaki Sağlık (H-xx) numaralarıyla karıştırılmamalı.
+
+| Rapor | İddia | Sonuç |
+|---|---|---|
+| H-1 | Kurtarma'da doğrulanmayan nokta kimliği | **Yanlış.** `nokta_oku` ilk satırda kimliği doğruluyor; 6 saldırı denemesi de reddedildi, hiçbir komut çalışmadı. Kalıcı test eklendi |
+| H-2 | Poligon'da göreli `sudo` | **Doğru, düzeltildi.** Sahte bir `sudo` yazılan parolayı okuyabilirdi. `sudo`dan sonraki programlar bu maddenin dışında |
+| H-3 | `pkexec`'e kullanıcı ortamı taşınıyor | **Yanlış.** `pkexec` ortamı kendisi temizler (`clearenv`); `LD_PRELOAD`, `PYTHONPATH`, `BASH_ENV` geçmez |
+| H-4 | Göreli `pkexec` | **Doğru, düzeltildi.** Rapordakilerin dışında Sistem Sağlığı, sistem dili ve Filenor da düzeltildi |
+| H-5 | `gtk-launch` zinciri | **Kısmen doğru, düzeltildi.** Panel artık tam yoluyla açılıyor. Kendi başına root vermez, parola yine sorulur |
+| H-6 | CarotPot dışa açık | **Hata değil.** İnternetten kabul varsayılan kapalı, açmak yönetici parolası ister ve arayüzde açıklanır |
+| H-7 | Kurtarma ayarları | **Kısmen doğru, düzeltildi.** Geçici dosya yalnız root'un yazdığı klasörde. Ama `sakla: 0` kabul ediliyordu ve yeni nokta dahil hepsi silinirdi; değerler artık sınırlanıyor |
+| H-8 | İlk açılış betiği ortamı | **Hata değil.** Değişkenler yalnız testler için; systemd birimi bunları vermiyor |
+| H-9 | USB Denetimi'nde göreli `xdg-open` | **Düşük, bırakıldı.** Kullanıcının kendi yetkisiyle çalışır, yetki kazandırmaz |
+
+H-2 ve H-4 için önkoşul, kullanıcının hesabında zaten kötü bir yazılımın çalışıyor olmasıdır. `tests/test_yetki_yollari.py` göreli
+`pkexec`/`sudo` çağrısını bütün uygulamalarda yasaklar. CarotOS kendi polkit kuralı eklemez, varsayılan yönetici onayı geçerlidir;
+gerçek sistemde ayrıca denenmedi.

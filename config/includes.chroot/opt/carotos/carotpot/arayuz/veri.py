@@ -344,7 +344,7 @@ def not_yaz(ip, metin):
 
 def yardimci_cagir(komut, *arglar, girdi=None):
     """carotpot-yonet'i pkexec ile cagirir; (kod, veri) dondurur."""
-    cmd = ["pkexec", YARDIMCI, komut] + [str(a) for a in arglar if a is not None]
+    cmd = ["/usr/bin/pkexec", YARDIMCI, komut] + [str(a) for a in arglar if a is not None]
     try:
         p = subprocess.run(cmd, input=girdi, stdout=subprocess.PIPE,
                            stderr=subprocess.PIPE, text=True, timeout=180)

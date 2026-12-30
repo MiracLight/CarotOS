@@ -216,12 +216,13 @@ def sudo_ile_calistir(komut: list[str], parola: str, zaman_asimi: float = 10) ->
     tanımlı, önceden bilinen komutlar için (örn. 'ufw status',
     'fail2ban-client status <jail>'). Rastgele/serbest metin komutu
     ÇALIŞTIRILMAZ -- çağıran taraf komut listesini kendisi sabit yazar.
+    sudo tam yoluyla çağrılır: PATH'teki sahte bir 'sudo' parolayı okuyabilirdi.
 
     (basarili, stdout, stderr) döner. Yanlış parola veya sudo hatasında
     basarili=False, stderr sudo'nun kendi hata mesajını taşır."""
     try:
         sonuc = subprocess.run(
-            ["sudo", "-S", "-k", "--", *komut],
+            ["/usr/bin/sudo", "-S", "-k", "--", *komut],
             input=parola + "\n",
             capture_output=True,
             text=True,

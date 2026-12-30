@@ -224,8 +224,9 @@ def yetki_komutu() -> Optional[list]:
     """apt icin on ek: root ise bos, degilse ['pkexec'], yetki araci yoksa None."""
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         return []
-    yol = shutil.which("pkexec")
-    return [yol] if yol else None
+    # Tam yol: PATH'e bakilirsa ~/.local/bin'e birakilmis sahte bir pkexec calisabilirdi
+    yol = "/usr/bin/pkexec"
+    return [yol] if os.access(yol, os.X_OK) else None
 
 
 class _Ilerleme:
